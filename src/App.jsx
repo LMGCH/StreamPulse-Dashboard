@@ -11,6 +11,8 @@ import { UpcomingReleases } from './components/UpcomingReleases';
 import { RumorMill } from './components/RumorMill';
 import { Community } from './components/Community';
 import PrivacyPolicy from './components/PrivacyPolicy';
+import PrivateStreamerPanel from './components/PrivateStreamerPanel';
+import AuthorizationPage from './components/AuthorizationPage';
 
 const normalizeGameName = (name = '') => name
   .normalize('NFD')
@@ -62,6 +64,11 @@ function GameCover({ game, boxArtUrl }) {
 }
 
 function App() {
+  const currentPath = window.location.pathname.replace(/\/+$/, '');
+  const isAdminRoute = currentPath === '/admin';
+  const isAuthorizationRoute = currentPath === '/autorizacion';
+  const isPrivacyRoute = currentPath === '/privacidad';
+
   const [selectedLanguage, setSelectedLanguage] = useState('global');
   const { topGames, liveStreams, loading, error, authRequired, connect, refetch } = useTwitch(selectedLanguage);
   const [searchTerm, setSearchTerm] = useState('');
@@ -245,7 +252,19 @@ function App() {
   ? `https://www.twitch.tv/search?term=${encodeURIComponent(gameRanking[0].name)}`
   : null;
 
-  return (
+  return isAuthorizationRoute ? (
+    <div className="min-h-screen bg-darkBg px-4 py-8 text-zinc-100">
+      <AuthorizationPage />
+    </div>
+  ) : isPrivacyRoute ? (
+    <div className="min-h-screen bg-darkBg px-4 py-8 text-zinc-100">
+      <PrivacyPolicy />
+    </div>
+  ) : isAdminRoute ? (
+    <div className="min-h-screen bg-darkBg px-4 py-8 text-zinc-100">
+      <PrivateStreamerPanel />
+    </div>
+  ) : (
     <div className="min-h-screen bg-darkBg text-zinc-100 md:flex">
     
       <Sidebar
@@ -342,6 +361,8 @@ function App() {
 
         ) : activeSection === 'Comunidad' ? (
           <Community />
+        ) : activeSection === 'Panel privado' ? (
+          <PrivateStreamerPanel />
         ) : activeSection === 'Política de privacidad' ? (
           <PrivacyPolicy />
         ) : authRequired ? (
@@ -635,7 +656,7 @@ function App() {
         </footer>
       </main>
     </div>
-  );
+);
 }
 
 export default App;

@@ -171,18 +171,6 @@ async function getActivePoll(config) {
   };
 }
 
-async function getWeeklyHistory(config) {
-  const entries = await supabaseRequest(
-    config,
-    'weekly_streamers?select=' +
-      'week_start,week_end,twitch_user_id,login,display_name,' +
-      'language,game_name,representative_viewers,observations_count,' +
-      'selection_criterion,source_note,created_at' +
-      '&order=week_start.desc&limit=52'
-  );
-
-  return { streamers: entries ?? [] };
-}
 
 async function registerVote(config, body) {
   const { pollId, optionId, browserId } = body ?? {};
@@ -285,18 +273,10 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'GET') {
-      const type = req.query?.type;
-
       res.setHeader(
         'Cache-Control',
         'no-store'
       );
-
-      if (type === 'weekly') {
-        return res.status(200).json(
-          await getWeeklyHistory(config)
-        );
-      }
 
       return res.status(200).json(
         await getActivePoll(config)

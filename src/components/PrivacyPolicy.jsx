@@ -1,5 +1,4 @@
 import React from 'react';
-
 const Section = ({ number, title, children }) => (
   <section className="scroll-mt-6 border-b border-zinc-800/80 py-6 last:border-b-0">
     <h2 className="text-lg font-bold tracking-tight text-white sm:text-xl">
@@ -10,7 +9,14 @@ const Section = ({ number, title, children }) => (
     </div>
   </section>
 );
-
+const ContactLink = ({ children = 'streampulse.contacto@proton.me' }) => (
+  <a
+    className="break-words text-violet-300 underline decoration-violet-500/50 underline-offset-4 hover:text-violet-200"
+    href="mailto:streampulse.contacto@proton.me"
+  >
+    {children}
+  </a>
+);
 export default function PrivacyPolicy() {
   return (
     <article className="mx-auto w-full max-w-4xl flex-1">
@@ -20,131 +26,339 @@ export default function PrivacyPolicy() {
             <span aria-hidden="true">🔒</span> Transparencia y privacidad
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Política de privacidad de <span className="text-violet-400">StreamPulse</span>
+            Política de privacidad de{' '}
+            <span className="text-violet-400">StreamPulse</span>
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400 sm:text-base">
-            Información sobre los datos que pueden tratarse al utilizar StreamPulse y al participar en la iniciativa Streamer de la semana.
+            Información sobre el tratamiento de datos personales al utilizar
+            StreamPulse y participar en la iniciativa Streamer de la semana.
           </p>
-          <p className="mt-4 text-xs text-zinc-500">Última actualización: 20 de octubre de 2026</p>
+          <p className="mt-4 text-xs text-zinc-500">
+            Última actualización: 15 de noviembre de 2026
+          </p>
         </header>
-
         <div className="px-6 sm:px-9">
           <Section number="1" title="Responsable">
-            <p><strong className="text-zinc-100">Responsable:</strong> Luis Miguel Galacho Cherino</p>
-            <p><strong className="text-zinc-100">Contacto:</strong>{' '}<a className="text-violet-300 underline decoration-violet-500/50 underline-offset-4 hover:text-violet-200" href="mailto:streampulse.contacto@proton.me">streampulse.contacto@proton.me</a></p>
-            <p><strong className="text-zinc-100">Web:</strong>{' '}<a className="text-violet-300 underline decoration-violet-500/50 underline-offset-4 hover:text-violet-200" href="https://streampulsedashboard.vercel.app" target="_blank" rel="noopener noreferrer">https://streampulsedashboard.vercel.app</a></p>
-            <p>StreamPulse es un proyecto independiente de descubrimiento de videojuegos y streamers. No está afiliado ni patrocinado por Twitch.</p>
+            <p>
+              <strong className="text-zinc-100">Responsable:</strong>{' '}
+              Luis Miguel Galacho Cherino
+            </p>
+            <p>
+              <strong className="text-zinc-100">Contacto:</strong>{' '}
+              <ContactLink />
+            </p>
+            <p>
+              <strong className="text-zinc-100">Web:</strong>{' '}
+              <a
+                className="break-words text-violet-300 underline decoration-violet-500/50 underline-offset-4 hover:text-violet-200"
+                href="https://streampulsedashboard.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                https://streampulsedashboard.vercel.app
+              </a>
+            </p>
+            <p>
+              StreamPulse es un proyecto independiente dedicado al
+              descubrimiento de videojuegos y streamers. No está afiliado ni
+              patrocinado por Twitch.
+            </p>
           </Section>
-
           <Section number="2" title="¿Qué datos recogemos?">
-            <p>StreamPulse puede tratar los siguientes datos:</p>
-            <ul className="list-disc space-y-2 pl-6 marker:text-violet-400">
-              <li><strong className="text-zinc-100">Recomendaciones:</strong> enlace público al canal de Twitch y motivo de la recomendación, que se envían por correo para su valoración. No se guardan en una base de datos de nominaciones.</li>
-              <li><strong className="text-zinc-100">Ficha pública:</strong> presentación, avatar, logotipo o imágenes aprobadas por la persona participante.</li>
-              <li><strong className="text-zinc-100">Autorización:</strong> datos identificativos necesarios, documento firmado y aprobación de la ficha.</li>
-              <li><strong className="text-zinc-100">Contacto:</strong> mensajes y correo electrónico relacionados con la iniciativa.</li>
-              <li><strong className="text-zinc-100">Datos técnicos:</strong> información generada al visitar la web, según la configuración de los servicios utilizados.</li>
-              <li><strong className="text-zinc-100">Datos de votación:</strong> identificador del navegador y fecha del voto, para limitar la participación a una vez cada 24 horas por encuesta.</li>
-            </ul>
-            <p>No solicitamos habitualmente DNI, domicilio ni teléfono para participar.</p>
-          </Section>
-
-          <Section number="3" title="¿Para qué utilizamos los datos?">
-            <p>Utilizamos los datos para:</p>
-            <ul className="list-disc space-y-2 pl-6 marker:text-violet-400">
-              <li>Recibir y valorar recomendaciones de canales, y contactar con las personas participantes cuando sea necesario.</li>
-              <li>Preparar y revisar las fichas antes de publicarlas.</li>
-              <li>Registrar las autorizaciones correspondientes.</li>
-              <li>Atender consultas y solicitudes relacionadas con los datos.</li>
-              <li>Proteger la web y prevenir usos indebidos.</li>
-            </ul>
-            <p>No vendemos datos personales ni los utilizamos para publicidad ajena al proyecto.</p>
-          </Section>
-
-          <Section number="4" title="¿Qué información publicamos?">
-            <p>Publicamos únicamente la información aprobada por la persona participante: alias, enlace a Twitch, presentación e imágenes autorizadas.</p>
-            <p>Antes de publicar, enviaremos la ficha para su aprobación. No publicaremos datos de contacto privados, autorizaciones firmadas ni comunicaciones personales.</p>
-          </Section>
-
-          <Section number="5" title="Base jurídica">
-            <p>Tratamos los datos conforme a la base jurídica aplicable a cada finalidad. Para publicar la ficha y utilizar imágenes u otros materiales, solicitaremos el consentimiento cuando corresponda.</p>
-            <p>Puedes retirar tu consentimiento en cualquier momento. La retirada no afecta a los tratamientos realizados legalmente con anterioridad.</p>
-          </Section>
-
-          <Section number="6" title="Dónde se almacenan los datos">
+            <p>
+              StreamPulse utiliza únicamente la información necesaria para
+              sus funciones y distingue los datos privados de los materiales
+              destinados a mostrarse públicamente.
+            </p>
             <ul className="list-disc space-y-2 pl-6 marker:text-violet-400">
               <li>
-                <strong className="text-zinc-100">Vercel:</strong>{' '}
-                alojamiento de la web y ejecución de las funciones de servidor.
+                <strong className="text-zinc-100">Recomendaciones:</strong>{' '}
+                enlace público al canal de Twitch y motivo de la recomendación,
+                recibidos por correo para su valoración.
               </li>
               <li>
-                <strong className="text-zinc-100">Supabase:</strong>{' '}
-                almacenamiento y gestión de las votaciones de la comunidad. Las
-                recomendaciones de «Streamer de la semana» no se almacenan en Supabase.
+                <strong className="text-zinc-100">
+                  Autorizaciones de participación:
+                </strong>{' '}
+                nombre y apellidos legales, datos de contacto necesarios para
+                gestionar la autorización, alias público, enlace al canal y
+                documentación que acredita los permisos concedidos.
               </li>
               <li>
-                <strong className="text-zinc-100">Google Apps Script y servicios de Google:</strong>{' '}
-                procesamiento de las recomendaciones y gestión del envío de avisos
-                por correo electrónico. El script conserva únicamente un contador diario
-                agregado para aplicar el límite de envíos, no el contenido de las propuestas.
+                <strong className="text-zinc-100">
+                  Materiales de publicación:
+                </strong>{' '}
+                alias, enlace al canal, presentación aprobada, avatar, logotipo,
+                fotografías y otros materiales que la persona participante
+                facilite y autorice expresamente.
               </li>
               <li>
-                <strong className="text-zinc-100">Proton Mail:</strong>{' '}
-                correo de contacto y recepción de los avisos de nominación.
+                <strong className="text-zinc-100">Comunicaciones:</strong>{' '}
+                mensajes y correos relacionados con recomendaciones,
+                autorizaciones, consultas y solicitudes de retirada.
               </li>
               <li>
-                <strong className="text-zinc-100">GitHub:</strong>{' '}
-                almacenamiento y gestión del código fuente del proyecto.
+                <strong className="text-zinc-100">Datos técnicos:</strong>{' '}
+                datos necesarios para transmitir solicitudes, mantener el
+                funcionamiento de la web, diagnosticar errores y proteger el
+                servicio frente a usos abusivos o ataques.
               </li>
               <li>
-                <strong className="text-zinc-100">Equipo local:</strong>{' '}
-                conservación de las autorizaciones y fichas que sean necesarias para
-                la iniciativa. No se crea un registro local de cada recomendación recibida.
+                <strong className="text-zinc-100">Votaciones:</strong>{' '}
+                identificador temporal del navegador y fecha del voto,
+                utilizados para aplicar el intervalo de participación de
+                24 horas.
               </li>
             </ul>
             <p>
-              Los proveedores pueden tratar datos personales y datos técnicos
-              en la medida necesaria para prestar sus servicios. El tratamiento,
-              la ubicación y los plazos de conservación dependen de la configuración
-              de cada servicio y de las condiciones aplicables.
+              No solicitamos habitualmente DNI, domicilio ni teléfono para
+              participar. Si una circunstancia concreta exige información
+              adicional, se explicará previamente su finalidad.
             </p>
           </Section>
-
-          <Section number="7" title="Transferencias internacionales">
-            <p>Algunos proveedores podrían tratar datos fuera del Espacio Económico Europeo. Cuando corresponda, se aplicarán las garantías exigidas por la normativa vigente.</p>
-          </Section>
-
-          <Section number="8" title="Conservación de los datos">
+          <Section number="3" title="¿Para qué utilizamos los datos?">
+            <p>Los datos se utilizan para las siguientes finalidades:</p>
             <ul className="list-disc space-y-2 pl-6 marker:text-violet-400">
-              <li><strong className="text-zinc-100">Recomendaciones:</strong> StreamPulse no crea una ficha ni un registro de nominación en una base de datos. El canal y el motivo se reciben por correo para su valoración y pueden permanecer en el buzón según su gestión y las opciones de conservación del proveedor de correo.</li>
-              <li><strong className="text-zinc-100">Autorizaciones firmadas:</strong> las conservaremos mientras sean necesarias para acreditar los permisos o atender posibles responsabilidades legales.</li>
-              <li><strong className="text-zinc-100">Ficha pública:</strong> podrá permanecer en el archivo histórico hasta 365 días desde su publicación, mientras la autorización siga vigente.</li>
-              <li><strong className="text-zinc-100">Datos técnicos:</strong> se conservarán según su finalidad y la configuración de los proveedores.</li>
+              <li>Recibir y valorar recomendaciones de canales.</li>
+              <li>Contactar con las personas participantes cuando sea necesario.</li>
+              <li>Gestionar las autorizaciones y preparar las fichas públicas.</li>
+              <li>Publicar los materiales aprobados y mantener su archivo previsto.</li>
+              <li>Atender consultas, solicitudes de retirada y ejercicio de derechos.</li>
+              <li>Gestionar las votaciones y limitar temporalmente la participación repetida desde un mismo navegador.</li>
+              <li>Prevenir spam, automatizaciones abusivas, manipulación e intrusiones.</li>
             </ul>
-            <p>Si retiras tu consentimiento, retiraremos la ficha de los espacios públicos que controlemos cuando corresponda. No podemos garantizar la eliminación inmediata de copias de terceros o resultados de buscadores.</p>
+            <p>
+              No vendemos datos personales, no elaboramos perfiles comerciales
+              de los visitantes y no utilizamos los datos de participación
+              para campañas publicitarias ajenas al proyecto.
+            </p>
           </Section>
-
+          <Section number="4" title="¿Qué información publicamos?">
+            <p>
+              En las fichas de Streamer de la semana publicamos exclusivamente
+              los materiales autorizados y aprobados por la persona
+              participante: alias, enlace al canal, presentación, avatar,
+              logotipo, fotografías y otros elementos acordados.
+            </p>
+            <p>
+              La persona participante revisa la ficha antes de su publicación.
+              No publicamos nombres legales, datos privados de contacto,
+              autorizaciones firmadas ni conversaciones personales.
+            </p>
+            <p>
+              La participación es voluntaria y gratuita. La publicación no
+              garantiza un aumento de audiencia ni obliga a la persona
+              participante a promocionar StreamPulse.
+            </p>
+          </Section>
+          <Section number="5" title="Base jurídica">
+            <p>
+              El tratamiento se fundamenta en la base jurídica que corresponde
+              a cada finalidad: el consentimiento para publicar fichas y
+              utilizar materiales autorizados; la gestión de las solicitudes
+              que realiza la persona interesada; y, cuando resulte aplicable,
+              el interés legítimo en mantener la seguridad y evitar abusos.
+            </p>
+            <p>
+              Puedes retirar el consentimiento en cualquier momento escribiendo
+              a <ContactLink />. La retirada no afecta a la licitud del
+              tratamiento realizado antes de retirarlo ni elimina las
+              obligaciones legales de conservación que puedan existir.
+            </p>
+          </Section>
+          <Section number="6" title="Dónde se almacenan los datos">
+            <p>
+              StreamPulse utiliza distintos servicios para gestionar el funcionamiento
+              de la web y las autorizaciones:
+            </p>
+            <ul className="list-disc space-y-3 pl-6 marker:text-violet-400">
+              <li>
+                <strong className="text-zinc-100">Vercel:</strong>{' '}
+                aloja la web y ejecuta sus funciones de servidor.
+              </li>
+              <li>
+                <strong className="text-zinc-100">Proton Mail:</strong>{' '}
+                recibe las recomendaciones, autorizaciones firmadas y comunicaciones
+                relacionadas con el proyecto.
+              </li>
+              <li>
+                <strong className="text-zinc-100">Equipo privado del responsable:</strong>{' '}
+                conserva los documentos de autorización firmados y la documentación
+                privada de los participantes. Estos documentos no se suben a Supabase
+                ni se incorporan a la base de datos de las fichas.
+              </li>
+              <li>
+                <strong className="text-zinc-100">Google Apps Script y Google Drive:</strong>{' '}
+                intervienen en la gestión de las solicitudes y en el procesamiento
+                de las imágenes enviadas a través del formulario.
+              </li>
+              <li>
+                <strong className="text-zinc-100">Hojas de cálculo:</strong>{' '}
+                contienen registros administrativos preparados por el responsable
+                para dejar constancia de las autorizaciones recibidas y de su estado.
+                No contienen copias de los documentos firmados.
+              </li>
+              <li>
+                <strong className="text-zinc-100">Supabase:</strong>{' '}
+                almacena las imágenes y los materiales autorizados destinados a
+                preparar y publicar las fichas de Streamer de la semana.
+              </li>
+              <li>
+                <strong className="text-zinc-100">GitHub:</strong>{' '}
+                aloja el código fuente del proyecto, no las autorizaciones ni la
+                documentación privada.
+              </li>
+            </ul>
+            <p>
+              Los servicios externos pueden intervenir en la tramitación técnica
+              de las solicitudes, pero los documentos de autorización firmados
+              se conservan de forma privada en el equipo del responsable,
+              separados de los materiales destinados a publicación.
+            </p>
+          </Section>
+          <Section number="7" title="Proveedores y transferencias internacionales">
+            <p>
+              StreamPulse depende de proveedores tecnológicos externos para
+              alojar la web, gestionar las comunicaciones, procesar solicitudes
+              y almacenar determinados datos.
+            </p>
+            <p>
+              Estos proveedores pueden tener su sede o tratar información
+              desde países distintos de España y de la Unión Europea.
+              Por ello, algunos tratamientos pueden implicar transferencias
+              internacionales de datos personales.
+            </p>
+            <p>
+              Cuando estas transferencias se produzcan, deberán contar con
+              las garantías exigidas por la normativa de protección de datos,
+              como decisiones de adecuación o cláusulas contractuales tipo,
+              según corresponda a cada proveedor.
+            </p>
+          </Section>
+          <Section number="8" title="Conservación de los datos">
+            <ul className="list-disc space-y-3 pl-6 marker:text-violet-400">
+              <li>
+                <strong className="text-zinc-100">Recomendaciones:</strong>{' '}
+                se reciben por correo para su valoración. No se crea por este
+                motivo un registro permanente de nominaciones en la base de
+                datos de publicación. Los correos se conservan en el buzón
+                mientras sean necesarios para gestionar la recomendación y
+                conforme a las necesidades de conservación de las comunicaciones.
+              </li>
+              <li>
+                <strong className="text-zinc-100">
+                  Autorizaciones y datos privados:
+                </strong>{' '}
+                se conservan en el equipo personal del responsable mientras
+                sean necesarios para acreditar los permisos, gestionar una
+                retirada y atender posibles obligaciones legales o
+                responsabilidades. Después se eliminan de forma segura cuando
+                ya no exista una finalidad legítima para conservarlos.
+              </li>
+              <li>
+                <strong className="text-zinc-100">Ficha pública:</strong>{' '}
+                puede permanecer en el archivo histórico durante un máximo
+                de 365 días desde su primera publicación, siempre que se
+                mantenga la autorización correspondiente.
+              </li>
+              <li>
+                <strong className="text-zinc-100">
+                  Materiales de publicación en Supabase:
+                </strong>{' '}
+                se conservan mientras sean necesarios para gestionar la ficha
+                y su periodo de archivo. Cuando corresponde retirar una ficha,
+                los materiales dejan de estar disponibles públicamente y se
+                eliminan del almacenamiento de publicación cuando ya no sean
+                necesarios para una finalidad legítima.
+              </li>
+              <li>
+                <strong className="text-zinc-100">Datos de votación:</strong>{' '}
+                el identificador temporal del navegador se utiliza durante
+                24 horas para gestionar el intervalo de participación. No se
+                presenta como una identidad personal verificada ni como una
+                garantía de un voto por persona.
+              </li>
+              <li>
+                <strong className="text-zinc-100">Datos técnicos:</strong>{' '}
+                se conservan durante el tiempo necesario para resolver
+                incidencias, mantener la seguridad y atender las necesidades
+                operativas del servicio.
+              </li>
+            </ul>
+            <p>
+              Puedes solicitar la retirada de una ficha escribiendo a{' '}
+              <ContactLink />. StreamPulse retirará la ficha de los espacios
+              públicos que controla y dejará de utilizar los materiales para
+              nuevas publicaciones, salvo que exista una base jurídica que
+              permita o exija un tratamiento concreto.
+            </p>
+            <p>
+              La retirada no garantiza la desaparición inmediata de copias
+              realizadas por terceros, capturas externas o resultados que
+              permanezcan temporalmente en cachés de buscadores.
+            </p>
+          </Section>
           <Section number="9" title="Seguridad">
-            <p>Aplicamos medidas razonables para proteger los datos, limitar el acceso a los documentos privados y separar la información pública de la confidencial.</p>
-            <p>Ningún sistema garantiza una seguridad absoluta.</p>
+            <p>
+              StreamPulse aplica medidas proporcionadas para proteger la
+              información, restringir el acceso a los documentos privados
+              y mantener separados los datos confidenciales y los materiales
+              públicos.
+            </p>
+            <p>
+              Las medidas de seguridad se orientan especialmente a prevenir
+              accesos no autorizados, intrusiones, spam, automatizaciones
+              abusivas y manipulaciones de las funciones participativas.
+              La seguridad se aplica de forma proporcional al riesgo y no
+              implica vigilar indiscriminadamente la actividad cotidiana
+              de los visitantes.
+            </p>
           </Section>
-
           <Section number="10" title="Tus derechos">
-            <p>Puedes solicitar el acceso, la rectificación o la supresión de tus datos, así como ejercer otros derechos reconocidos por la normativa, escribiendo a{' '}<a className="break-words text-violet-300 underline decoration-violet-500/50 underline-offset-4 hover:text-violet-200" href="mailto:streampulse.contacto@proton.me"><strong>streampulse.contacto@proton.me</strong></a>.</p>
-            <p>También puedes retirar tu consentimiento cuando corresponda o presentar una reclamación ante la{' '}<a className="text-violet-300 underline decoration-violet-500/50 underline-offset-4 hover:text-violet-200" href="https://www.aepd.es/" target="_blank" rel="noopener noreferrer">Agencia Española de Protección de Datos</a>.</p>
+            <p>
+              Puedes solicitar el acceso a tus datos, su rectificación o
+              supresión, la limitación de su tratamiento, oponerte al
+              tratamiento cuando proceda y ejercer el derecho a la portabilidad
+              en los casos previstos por la normativa.
+            </p>
+            <p>
+              Para ejercer tus derechos, escribe a <ContactLink /> e indica
+              qué solicitud deseas realizar. Si fuera necesario comprobar
+              razonablemente tu identidad para evitar entregar datos a otra
+              persona, se te explicará cómo hacerlo de forma proporcionada.
+            </p>
+            <p>
+              También puedes retirar tu consentimiento cuando el tratamiento
+              se base en él o presentar una reclamación ante la{' '}
+              <a
+                className="text-violet-300 underline decoration-violet-500/50 underline-offset-4 hover:text-violet-200"
+                href="https://www.aepd.es/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Agencia Española de Protección de Datos
+              </a>.
+            </p>
           </Section>
-
           <Section number="11" title="Participación de menores">
-            <p>Si la participación requiere autorización de una persona representante legal por razón de la edad o de la normativa aplicable, no publicaremos la ficha hasta obtenerla.</p>
+            <p>
+              La iniciativa Streamer de la semana está dirigida exclusivamente
+              a personas mayores de 18 años. Por este motivo, no se aceptan
+              solicitudes de participación de menores de edad.
+            </p>
           </Section>
-
           <Section number="12" title="Cambios en esta política">
-            <p>Actualizaremos esta política si cambian el proyecto, los servicios utilizados o las obligaciones legales. La versión vigente estará disponible en la web con su fecha de actualización.</p>
+            <p>
+              Esta política se actualizará si cambian las finalidades del
+              proyecto, los servicios utilizados o las obligaciones legales.
+              La versión vigente estará disponible en la web con su fecha
+              de actualización.
+            </p>
           </Section>
         </div>
-
         <div className="border-t border-zinc-800 bg-zinc-950/40 px-6 py-5 text-xs leading-5 text-zinc-500 sm:px-9">
-          StreamPulse es un proyecto independiente. Para consultas sobre privacidad, utiliza el correo de contacto indicado en esta política.
+          StreamPulse es un proyecto independiente. Para consultas sobre
+          privacidad, utiliza el correo de contacto indicado en esta política.
         </div>
       </div>
     </article>

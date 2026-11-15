@@ -1,26 +1,90 @@
 const FEED_KEYS = ['GOOGLE_ALERTS_RSS_1', 'GOOGLE_ALERTS_RSS_2', 'GOOGLE_ALERTS_RSS_3', 'GOOGLE_ALERTS_RSS_4', 'GOOGLE_ALERTS_RSS_5'];
 const MAX_ITEMS_PER_FEED = 40;
 
+
+
 function decodeXml(value = '') {
+  const entities = {
+    nbsp: ' ',
+    middot: '·',
+    ndash: '–',
+    mdash: '—',
+    hellip: '…',
+    rsquo: '’',
+    lsquo: '‘',
+    rdquo: '”',
+    ldquo: '“',
+    copy: '©',
+    reg: '®',
+    trade: '™',
+  };
+
   return value
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]+);/gi, (entity, code) => {
+      if (code[0] === '#') {
+        const hex = code[1].toLowerCase() === 'x';
+        const number = hex
+          ? parseInt(code.slice(2), 16)
+          : Number(code.slice(1));
+
+        if (
+          Number.isInteger(number) &&
+          number > 0 &&
+          number <= 0x10FFFF &&
+          !(number >= 0xD800 && number <= 0xDFFF)
+        ) {
+          return String.fromCodePoint(number);
+        }
+
+        return entity;
+      }
+
+      const name = code.toLowerCase();
+
+      if (name === 'amp') return '&';
+      if (name === 'lt') return '<';
+      if (name === 'gt') return '>';
+      if (name === 'quot') return '"';
+      if (name === 'apos') return "'";
+
+      return entities[name] ?? entity;
+    })
+    .trim();
+}
+
+function cleanFeedText(value = '') {
+  let text = value;
+
+  // Decodifica entidades anidadas hasta estabilizar el contenido.
+  for (let i = 0; i < 4; i++) {
+    const decoded = decodeXml(text);
+    if (decoded === text) break;
+    text = decoded;
+  }
+
+  return text
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
 function tagValue(xml, tagNames) {
   for (const tag of tagNames) {
-    const match = xml.match(new RegExp(`<(?:[\\w.-]+:)?${tag}\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?${tag}\\s*>`, 'i'));
-    if (match) return decodeXml(match[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    const match = xml.match(
+      new RegExp(
+        `<(?:[\\w.-]+:)?${tag}\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?${tag}\\s*>`,
+        'i'
+      )
+    );
+
+    if (match) return cleanFeedText(match[1]);
   }
+
   return '';
 }
+
+
 
 function entryLink(entry) {
   const links = [...entry.matchAll(/<(?:[\w.-]+:)?link\b([^>]*)\/?\s*>/gi)];

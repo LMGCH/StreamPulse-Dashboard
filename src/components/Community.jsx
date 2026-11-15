@@ -1,11 +1,13 @@
 
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import StreamerRecommendationForm from './StreamerOfTheWeek';
 import streamerWeekPromo00 from '../assets/streamer-de-la-semana-00.webp';
 import streamerWeekPromo01 from '../assets/streamer-de-la-semana-01.webp';
 import streamerWeekPromo02 from '../assets/streamer-de-la-semana-02.webp';
 import streamerWeekPromo03 from '../assets/streamer-de-la-semana-03.webp';
 import streamerWeekPromo04 from '../assets/streamer-de-la-semana-04.webp';
+import FeaturedStreamerCard from './FeaturedStreamerCard';
+
 
 const STREAMER_WEEK_PROMOS = [
   streamerWeekPromo00,
@@ -53,19 +55,6 @@ function getBrowserId() {
   }
 }
 
-function formatDate(value) {
-  if (!value) return 'Fecha pendiente';
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return 'Fecha pendiente';
-
-  return new Intl.DateTimeFormat('es-ES', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(date);
-}
 
 function StreamerOfTheWeek() {
   const [streamers, setStreamers] = useState([]);
@@ -76,33 +65,36 @@ function StreamerOfTheWeek() {
   useEffect(() => {
     let cancelled = false;
 
-    async function loadHistory() {
+    async function loadFeaturedStreamer() {
+
+      setLoading(true);
+      setError('');
+
       try {
-        const response = await fetch('/api/polls?type=weekly', {
-          cache: 'no-store',
-        });
+        const response = await fetch('/api/featured-streamer-public');
 
         if (!response.ok) {
-          throw new Error('No se pudo consultar el historial.');
+          throw new Error('No se ha podido consultar la ficha destacada.');
         }
 
         const data = await response.json();
 
         if (!cancelled) {
-          setStreamers(
-            Array.isArray(data.streamers) ? data.streamers : []
-          );
+          setStreamers(data.streamer ? [data.streamer] : []);
         }
       } catch {
         if (!cancelled) {
-          setError('No podemos cargar el historial en este momento.');
+          setStreamers([]);
+          setError('No se ha podido cargar la ficha destacada.');
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
-    loadHistory();
+    loadFeaturedStreamer();
 
     return () => {
       cancelled = true;
@@ -110,7 +102,6 @@ function StreamerOfTheWeek() {
   }, []);
 
   const featured = streamers[0];
-  const history = streamers.slice(1);
 
   return (
     <section className="min-w-0 rounded-2xl border border-zinc-800 bg-darkCard p-4 sm:p-5">
@@ -121,7 +112,7 @@ function StreamerOfTheWeek() {
             Streamer de la semana
           </h3>
           <p className="mt-1 text-sm text-zinc-400">
-            Descubrimientos basados en observaciones reales.
+            Conoce a los creadores que destacamos en StreamPulse.
           </p>
         </div>
       </div>
@@ -152,74 +143,7 @@ function StreamerOfTheWeek() {
           </div>
         </div>
       ) : (
-        <>
-          <div className="mt-5 rounded-xl border border-purple-500/30 bg-purple-500/5 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-purple-300">
-              Última edición registrada
-            </p>
-            <h4 className="mt-2 text-2xl font-extrabold text-white">
-              {featured.display_name}
-            </h4>
-
-            <p className="mt-1 text-sm text-zinc-400">
-              {featured.game_name || 'Juego no disponible'}
-              {featured.language ? ` · ${featured.language}` : ''}
-            </p>
-
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-lg bg-zinc-900/70 p-3">
-                <p className="text-xs text-zinc-400">
-                  Audiencia representativa
-                </p>
-                <p className="mt-1 text-lg font-bold text-white">
-                  {Number(featured.representative_viewers).toLocaleString('es-ES')}
-                </p>
-              </div>
-              <div className="rounded-lg bg-zinc-900/70 p-3">
-                <p className="text-xs text-zinc-400">Observaciones</p>
-                <p className="mt-1 text-lg font-bold text-white">
-                  {featured.observations_count}
-                </p>
-              </div>
-            </div>
-
-            <p className="mt-3 text-xs leading-5 text-zinc-500">
-              Semana: {formatDate(featured.week_start)} – {formatDate(featured.week_end)}
-            </p>
-
-            <p className="mt-2 text-xs leading-5 text-zinc-500">
-              Criterio: {featured.selection_criterion}
-            </p>
-          </div>
-
-          {history.length > 0 && (
-            <div className="mt-6">
-              <h4 className="font-bold text-white">
-                Ediciones anteriores
-              </h4>
-              <ul className="mt-3 divide-y divide-zinc-800">
-                {history.map((item) => (
-                  <li
-                    key={item.id}
-                    className="flex items-center justify-between gap-4 py-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-white">
-                        {item.display_name}
-                      </p>
-                      <p className="mt-1 text-xs text-zinc-400">
-                        {formatDate(item.week_start)} · {item.game_name || 'Juego no disponible'}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-sm text-zinc-300">
-                      {Number(item.representative_viewers).toLocaleString('es-ES')} espectadores
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </>
+        <FeaturedStreamerCard featured={featured} />
       )}
     </section>
   );
@@ -292,17 +216,17 @@ function CommunityPoll() {
           browserId,
         }),
       });
-      
+
       const data = await response.json();
-      
+
       if (!response.ok) {
         throw new Error(data.error || 'No se pudo registrar tu participación.');
       }
-      
+
       setMessage(data.message || 'Participación registrada.');
       setHasVoted(true);
       await loadPoll();
-      
+
     } catch (err) {
       setError(err.message || 'No se pudo registrar tu participación.');
     } finally {
@@ -440,7 +364,7 @@ function CommunityPoll() {
           )}
           </>
         )}
-  
+
         {message && (
         <p role="status" className="mt-4 text-sm text-emerald-300">
           {message}
@@ -481,7 +405,7 @@ export function Community() {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[0.9fr_1.1fr]">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
         <StreamerOfTheWeek />
         <CommunityPoll />
       </div>
