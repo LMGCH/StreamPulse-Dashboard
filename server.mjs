@@ -1,43 +1,78 @@
 import { createServer } from 'node:http';
-import releasesHandler from './api/releases.js';
-import rumorsHandler from './api/rumors.js';
+import adminHandler from './api/admin.js';
+import contentHandler from './api/content.js';
 import pollsHandler from './api/polls.js';
 import verifyStreamerHandler from './api/verify-streamer.js';
 import submitStreamerRecommendationHandler from './api/submit-streamer-recommendation.js';
 import uploadStreamerOriginalHandler from './api/upload-streamer-original.js';
-import adminLoginHandler from './api/admin-login.js';
-import adminSessionHandler from './api/admin-session.js';
-import adminLogoutHandler from './api/admin-logout.js';
-import uploadFeaturedStreamerImageHandler from './api/upload-featured-streamer-image.js';
-import featuredStreamerHandler from './api/featured-streamer.js';
-import featuredStreamerPublicHandler from './api/featured-streamer-public.js';
-import importFeaturedStreamerImageHandler from './api/import-featured-streamer-image.js';
+
+
+
+
+
+import streamerWeekHandler from './api/streamer-week.js';
+
 import importStreamerOriginalHandler from './api/import-streamer-original.js';
-import featuredStreamerCronHandler from './api/featured-streamer-cron.js';
+
 import submitStreamerApplicationHandler from './api/submit-streamer-application.js';
-import featuredStreamerCalendarHandler from './api/featured-streamer-calendar.js';
-import featuredStreamerCourtesyHandler from './api/featured-streamer-courtesy.js';
-import featuredStreamerCourtesyCardHandler from './api/featured-streamer-courtesy-card.js';
+
+
+
+import invitationsHandler from './api/invitations.js';
+
+import streamerInvitationStatusHandler from './api/streamer-invitation-status.js';
+const withAdminAction = (action) => (req, res) => {
+  req.query = { ...req.query, action };
+  return adminHandler(req, res);
+};
+const withStreamerWeekAction = (action) => (req, res) => {
+  req.query = { ...req.query, action };
+  return streamerWeekHandler(req, res);
+};
 const handlers = {
-  '/api/releases': releasesHandler,
-  '/api/rumors': rumorsHandler,
+  '/api/releases': (req, res) => {
+    req.query = { ...req.query, action: 'releases' };
+    return contentHandler(req, res);
+  },
+  '/api/rumors': (req, res) => {
+    req.query = { ...req.query, action: 'rumors' };
+    return contentHandler(req, res);
+  },
   '/api/polls': pollsHandler,
   '/api/verify-streamer': verifyStreamerHandler,
   '/api/submit-streamer-recommendation': submitStreamerRecommendationHandler,
   '/api/upload-streamer-original': uploadStreamerOriginalHandler,
-  '/api/admin-login': adminLoginHandler,
-  '/api/admin-session': adminSessionHandler,
-  '/api/admin-logout': adminLogoutHandler,
-  '/api/upload-featured-streamer-image': uploadFeaturedStreamerImageHandler,
-  '/api/featured-streamer': featuredStreamerHandler,
-  '/api/featured-streamer-public': featuredStreamerPublicHandler,
-  '/api/import-featured-streamer-image': importFeaturedStreamerImageHandler,
+  '/api/admin-login': withAdminAction('admin-login'),
+  '/api/admin-session': withAdminAction('admin-session'),
+  '/api/admin-logout': withAdminAction('admin-logout'),
+  '/api/upload-featured-streamer-image': withAdminAction('upload-featured-streamer-image'),
+  '/api/featured-streamer': withAdminAction('featured-streamer'),
+  '/api/featured-streamer-public': withStreamerWeekAction('public'),
+  '/api/featured-streamer-cron': withStreamerWeekAction('cron'),
+  '/api/pioneers': withStreamerWeekAction('pioneers'),
+  '/api/import-featured-streamer-image': withAdminAction('import-featured-streamer-image'),
   '/api/import-streamer-original': importStreamerOriginalHandler,
-  '/api/featured-streamer-cron': featuredStreamerCronHandler,
   '/api/submit-streamer-application': submitStreamerApplicationHandler,
-  '/api/featured-streamer-calendar': featuredStreamerCalendarHandler,
-  '/api/featured-streamer-courtesy': featuredStreamerCourtesyHandler,
-  '/api/featured-streamer-courtesy-card': featuredStreamerCourtesyCardHandler,
+  '/api/featured-streamer-calendar': withAdminAction('featured-streamer-calendar'),
+  '/api/featured-streamer-courtesy': withAdminAction('featured-streamer-courtesy'),
+  '/api/featured-streamer-courtesy-card': withAdminAction('featured-streamer-courtesy-card'),
+  '/api/prepare-streamer-invitation': (req, res) => {
+    req.query = { ...req.query, action: 'prepare' };
+    return invitationsHandler(req, res);
+  },
+  '/api/start-streamer-invitation': (req, res) => {
+    req.query = { ...req.query, action: 'start' };
+    return invitationsHandler(req, res);
+  },
+  '/api/verify-streamer-invitation': (req, res) => {
+    req.query = { ...req.query, action: 'verify' };
+    return invitationsHandler(req, res);
+  },
+  '/api/streamer-invitation-session': (req, res) => {
+    req.query = { ...req.query, action: 'session' };
+    return invitationsHandler(req, res);
+  },
+  '/api/streamer-invitation-status': streamerInvitationStatusHandler,
 };
 const BODY_LIMITS = {
   '/api/import-featured-streamer-image': 4096,

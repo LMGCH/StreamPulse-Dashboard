@@ -2,7 +2,7 @@
 import {
     clearAdminSessionCookie,
     isAllowedAdminOrigin,
-} from './lib/admin-auth.js';
+} from './admin-auth.js';
 
 export default function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');

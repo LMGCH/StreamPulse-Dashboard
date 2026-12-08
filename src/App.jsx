@@ -10,9 +10,11 @@ import { useTwitch } from './hooks/useTwitch';
 import { UpcomingReleases } from './components/UpcomingReleases';
 import { RumorMill } from './components/RumorMill';
 import { Community } from './components/Community';
+import PioneersBoard from './components/PioneersBoard';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import PrivateStreamerPanel from './components/PrivateStreamerPanel';
 import AuthorizationPage from './components/AuthorizationPage';
+import StreamKitTool from './components/StreamKitTool';
 
 const normalizeGameName = (name = '') => name
   .normalize('NFD')
@@ -72,10 +74,10 @@ function App() {
   const [selectedLanguage, setSelectedLanguage] = useState('global');
   const { topGames, liveStreams, loading, error, authRequired, connect, refetch } = useTwitch(selectedLanguage);
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeSection, setActiveSection] = useState('Dashboard');
+  const [activeSection, setActiveSection] = useState('Comunidad');
   const [selectedRumorId, setSelectedRumorId] = useState('');
   const [gameArtByName, setGameArtByName] = useState({});
-  
+
   const [remoteSearch, setRemoteSearch] = useState({
     categories: [],
     channels: [],
@@ -95,7 +97,7 @@ function App() {
     );
   }, [searchTerm, liveStreams]);
 
-  
+
   useEffect(() => {
     const query = searchTerm.trim();
 
@@ -266,7 +268,7 @@ function App() {
     </div>
   ) : (
     <div className="min-h-screen bg-darkBg text-zinc-100 md:flex">
-    
+
       <Sidebar
         activeSection={activeSection}
         onSectionChange={setActiveSection}
@@ -281,7 +283,7 @@ function App() {
       />
 
       <main className="flex min-h-screen min-w-0 flex-1 flex-col p-4 sm:p-6 md:ml-64 md:p-8">
-        {activeSection !== 'Política de privacidad' && (
+      {activeSection !== 'Política de privacidad' && activeSection !== 'Comunidad' && activeSection !== 'Herramientas' && activeSection !== 'El tablón de los pioneros' && (
         <header className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
           <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
@@ -345,7 +347,7 @@ function App() {
         </header>
         )}
 
-        {error && activeSection !== 'Política de privacidad' && (
+        {error && activeSection !== 'Política de privacidad' && activeSection !== 'Comunidad' && activeSection !== 'Herramientas' && activeSection !== 'El tablón de los pioneros' && (
           <div role="alert" className="mb-6 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
             ⚠️ {error}
           </div>
@@ -361,8 +363,14 @@ function App() {
 
         ) : activeSection === 'Comunidad' ? (
           <Community />
-        ) : activeSection === 'Panel privado' ? (
-          <PrivateStreamerPanel />
+        ) : activeSection === 'El tablón de los pioneros' ? (
+          <PioneersBoard />
+        ) : activeSection === 'Próximos lanzamientos' ? (
+          <div className="space-y-0">
+            <UpcomingReleases />
+          </div>
+        ) : activeSection === 'Herramientas' ? (
+          <StreamKitTool />
         ) : activeSection === 'Política de privacidad' ? (
           <PrivacyPolicy />
         ) : authRequired ? (
@@ -370,16 +378,44 @@ function App() {
           <section className="flex flex-1 items-center justify-center">
             <div className="w-full max-w-xl rounded-2xl border border-zinc-800 bg-darkCard p-6 text-center shadow-2xl sm:p-10">
               <div className="mb-4 text-5xl" aria-hidden="true">⚡</div>
-              <h3 className="text-2xl font-extrabold text-white">Conecta StreamPulse con Twitch</h3>
-              <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-zinc-400">
-                Para mostrar estadísticas reales, autoriza la conexión con Twitch. StreamPulse no inventará cifras cuando falten datos.
-              </p>
-              <button type="button" onClick={connect} className="mt-6 rounded-xl bg-twitch px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 focus-visible:outline-white">
+
+              <h3 className="text-2xl font-extrabold text-white">
+                Conecta StreamPulse con Twitch
+              </h3>
+
+              <div className="mx-auto mt-5 max-w-md space-y-4">
+                <p className="text-sm font-semibold leading-6 text-white">
+                  ¿Quieres consultar estadísticas reales de Twitch?
+                </p>
+
+                <p className="text-sm leading-6 text-zinc-300">
+                  Autoriza la conexión con tu cuenta de Twitch para descubrir
+                  <span className="font-bold text-purple-400"> directos, juegos destacados y estadísticas</span>.
+                </p>
+
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
+                  <p className="text-sm font-extrabold text-emerald-400">
+                    ✓ StreamPulse es de acceso libre
+                  </p>
+                  <p className="mt-1 text-sm leading-5 text-zinc-300">
+                    Puedes explorar Comunidad, Próximos lanzamientos y Herramientas
+                    <span className="font-bold text-white"> sin conectar ninguna cuenta</span>.
+                  </p>
+                </div>
+
+                <p className="text-xs leading-5 text-zinc-500">
+                  Los datos se muestran tal como los proporciona Twitch.
+                  No inventamos cifras cuando no están disponibles.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={connect}
+                className="mt-6 rounded-xl bg-twitch px-6 py-3 text-sm font-bold text-white transition hover:brightness-110 focus-visible:outline-white"
+              >
                 Conectar con Twitch
               </button>
-              <p className="mt-4 text-xs leading-5 text-zinc-500">
-                Necesitas configurar <code className="rounded bg-zinc-800 px-1.5 py-0.5">VITE_TWITCH_CLIENT_ID</code> y registrar la URL de retorno de esta aplicación en el panel de Twitch.
-              </p>
             </div>
           </section>
         ) : loading && liveStreams.length === 0 ? (
@@ -565,7 +601,7 @@ function App() {
                         rel="noopener noreferrer"
                         className="group block overflow-hidden rounded-2xl border border-zinc-800 bg-darkCard transition hover:border-twitch hover:bg-darkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twitch"
                       >
-                      
+
                         <div className="flex h-56 items-center justify-center bg-zinc-900 p-2">
                           <GameCover
                             key={`${game.id}-${game.box_art_url || gameArtByName[normalizeGameName(game.name)] || 'fallback'}`}
@@ -573,7 +609,7 @@ function App() {
                             boxArtUrl={game.box_art_url || gameArtByName[normalizeGameName(game.name)] || ''}
                           />
                         </div>
-                    
+
                         <div className="p-5">
 
                         <div className="flex items-start justify-between gap-3">
@@ -606,7 +642,7 @@ function App() {
               )}
             </div>
           )}
-          
+
           {activeSection === 'Streamers con más éxito' && (
             <div className="space-y-6">
               <div>
@@ -632,12 +668,6 @@ function App() {
                 El ranking utiliza espectadores actuales, no seguidores
                 históricos.
               </p>
-            </div>
-          )}
-          
-          {activeSection === 'Próximos lanzamientos' && (
-            <div className="space-y-0">
-              <UpcomingReleases />
             </div>
           )}
 

@@ -4,7 +4,8 @@ import { lookup } from 'node:dns/promises';
 import https from 'node:https';
 import { isIP } from 'node:net';
 import ipaddr from 'ipaddr.js';
-import { sanitizeImage } from './lib/image-sanitizer.js';
+import { sanitizeImage } from './_lib/image-sanitizer.js';
+import { requireStreamerSession } from './_lib/require-streamer-session.js';
 
 const MAX_URL_LENGTH = 2048;
 const MAX_DOWNLOAD_BYTES = 5 * 1024 * 1024;
@@ -135,7 +136,7 @@ function downloadImage(url, resolvedAddress) {
                 }]);
                 return;
             }
-            
+
             callback(
                 null,
                 resolvedAddress.address,
@@ -273,6 +274,16 @@ export default async function handler(req, res) {
     });
   }
 
+  const streamerSession = await requireStreamerSession(
+    req,
+    res,
+    requestId
+  );
+
+  if (!streamerSession) {
+    return;
+  }
+
   let scriptUrl;
   let uploadSecret;
 
@@ -355,7 +366,7 @@ export default async function handler(req, res) {
         requestId,
         uploadId,
       });
-    
+
       return respond(res, 502, {
         ok: false,
         code: result?.code || 'ORIGINAL_IMAGE_STORAGE_FAILED',

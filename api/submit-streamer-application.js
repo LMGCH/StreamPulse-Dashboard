@@ -3,7 +3,9 @@ import {
   getTwitchConfig,
   extractChannelLogin,
   verifyChannel,
-} from './lib/twitch.js';
+} from './_lib/twitch.js';
+
+import { requireStreamerSession } from './_lib/require-streamer-session.js';
 
 const MAX_BODY_BYTES = 12_000;
 const SCRIPT_URL = process.env.STREAMPULSE_SCRIPT_URL;
@@ -58,6 +60,98 @@ function validOptionalUrl(value) {
 
 function respond(res, status, data) {
   return res.status(status).json(data);
+}
+
+async function completeStreamerInvitation(requestId) {
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error('SUPABASE_CONFIG_MISSING');
+  }
+
+  const parsedUrl = new URL(supabaseUrl);
+
+  if (
+    parsedUrl.protocol !== 'https:' ||
+    parsedUrl.username ||
+    parsedUrl.password ||
+    parsedUrl.port ||
+    parsedUrl.pathname !== '/' ||
+    parsedUrl.search ||
+    parsedUrl.hash
+  ) {
+    throw new Error('SUPABASE_CONFIG_INVALID');
+  }
+
+  const response = await fetch(
+    `${parsedUrl.origin}/rest/v1/rpc/complete_streamer_invitation`,
+    {
+      method: 'POST',
+      headers: {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        p_request_id: requestId,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    }
+  );
+
+  if (!response.ok) {
+    let errorData = null;
+
+    try {
+      errorData = await response.json();
+    } catch {
+      // La respuesta HTTP no contenía JSON válido.
+    }
+
+    console.error(
+      '[StreamPulse] Supabase rechazó el cierre de la invitación:',
+      {
+        requestId,
+        httpStatus: response.status,
+        responseCode: errorData?.code || null,
+        responseMessage: errorData?.message || null,
+      }
+    );
+
+    throw new Error(`INVITATION_COMPLETION_HTTP_${response.status}`);
+  }
+
+  const result = await response.json();
+
+  if (
+    result?.ok !== true ||
+    !['completed', 'already_completed'].includes(result.result)
+  ) {
+    console.error(
+      '[StreamPulse] Supabase respondió, pero no confirmó el cierre:',
+      {
+        requestId,
+        result: result?.result || null,
+        ok: result?.ok === true,
+      }
+    );
+
+    throw new Error(
+      result?.result || 'INVITATION_COMPLETION_REJECTED'
+    );
+  }
+
+  console.info(
+    '[StreamPulse] Invitación cerrada correctamente:',
+    {
+      requestId,
+      result: result.result,
+    }
+  );
+
+  return result;
 }
 
 export default async function handler(req, res) {
@@ -150,6 +244,16 @@ export default async function handler(req, res) {
     });
   }
 
+  const streamerSession = await requireStreamerSession(
+    req,
+    res,
+    requestId
+  );
+
+  if (!streamerSession) {
+    return;
+  }
+
   const aliasRecibido = cleanText(body.alias, 80);
   const canal = validTwitchUrl(body.canal);
   const email = cleanText(body.email, 254);
@@ -176,7 +280,7 @@ export default async function handler(req, res) {
       message: 'La URL de la imagen no es válida.',
     });
   }
-  
+
   if (!enlaceImagen && !imagenOriginalId) {
     return respond(res, 400, {
       ok: false,
@@ -238,6 +342,16 @@ export default async function handler(req, res) {
     return respond(res, 400, {
       ok: false,
       code: 'INVALID_TWITCH_CHANNEL',
+    });
+  }
+
+  if (
+    loginSolicitado.toLowerCase() !==
+    streamerSession.twitchLogin.toLowerCase()
+  ) {
+    return respond(res, 403, {
+      ok: false,
+      code: 'STREAMER_INVITATION_UNAVAILABLE',
     });
   }
 
@@ -313,10 +427,14 @@ export default async function handler(req, res) {
     enlaceAvatar,
     enlaceImagen,
     imagenOriginalId,
-    descripcion,    
+    descripcion,
   };
 
   if (SIMULAR_AUTORIZACION) {
+    console.warn('[StreamPulse] AUTORIZACIÓN SIMULADA. No se contactará con Apps Script ni se cerrará la invitación.', {
+      requestId,
+    });
+
     return respond(res, 200, {
       ok: true,
       requestId,
@@ -339,36 +457,91 @@ export default async function handler(req, res) {
 
     const result = await response.json().catch(() => null);
 
-      if (!response.ok || !result?.ok) {
-        console.warn('[StreamPulse] Fallo en Apps Script:', {
+    // Apps Script confirma que la autorización ya está registrada.
+    if (result?.authorization_registered === true) {
+      console.info(
+        '[StreamPulse] Apps Script confirmó el registro de autorización:',
+        {
+          requestId,
           httpStatus: response.status,
-          responseCode: result?.code || 'NO_CODE_OR_INVALID_JSON',
-          responseOk: result?.ok === true,
-          responseDetails: result?.details || null,
+          appScriptOk: result.ok === true,
+          appScriptCode: result.code || null,
+        }
+      );
+
+      try {
+        await completeStreamerInvitation(requestId);
+      } catch (error) {
+        console.error(
+          '[StreamPulse] Autorización registrada, pero no se pudo cerrar la invitación:',
+          {
+            requestId,
+            error: error?.message || 'UNKNOWN_ERROR',
+          }
+        );
+
+        return respond(res, 503, {
+          ok: false,
+          code: 'AUTHORIZATION_REGISTERED_COMPLETION_PENDING',
+          authorization_registered: true,
+          requestId,
         });
-
-        const allowedCodes = new Set([
-          'DAILY_LIMIT_REACHED',
-          'MAIL_QUOTA_EXHAUSTED',
-          'MANUAL_REVIEW_REQUIRED',
-          'REQUEST_ID_CONFLICT',
-          'REGISTRY_UNAVAILABLE',
-          'PDF_RETRY_ALLOWED',
-        ]);
-
-        const code = allowedCodes.has(result?.code)
-          ? result.code
-          : 'REGISTRATION_FAILED';
-
-        return respond(res, 502, { ok: false, code });
       }
 
-    return respond(res, 200, {
-      ok: true,
-      requestId,
-      authorizationVersion: AUTHORIZATION_VERSION,
-      receivedAt: result.receivedAt || null,
-    });
+      const allowedPendingCodes = new Set([
+        'PDF_RETRY_ALLOWED',
+        'MANUAL_REVIEW_REQUIRED',
+      ]);
+
+      const deliveryStatus = result.ok === true
+        ? 'sent'
+        : 'pending_review';
+
+      return respond(res, 200, {
+        ok: true,
+        authorization_registered: true,
+        requestId,
+        authorizationVersion: AUTHORIZATION_VERSION,
+        receivedAt: result.receivedAt || null,
+        deliveryStatus,
+        noticeCode: deliveryStatus === 'pending_review' &&
+          allowedPendingCodes.has(result.code)
+            ? result.code
+            : null,
+      });
+    }
+    // Una respuesta exitosa sin confirmación de registro no es válida.
+    if (result?.ok === true) {
+      return respond(res, 502, {
+        ok: false,
+        code: 'REGISTRATION_RESPONSE_INVALID',
+      });
+    }
+
+    // La autorización todavía no está registrada.
+    if (!response.ok || !result?.ok) {
+      console.warn('[StreamPulse] Fallo en Apps Script:', {
+        httpStatus: response.status,
+        responseCode: result?.code || 'NO_CODE_OR_INVALID_JSON',
+        responseOk: result?.ok === true,
+        responseDetails: result?.details || null,
+      });
+
+      const allowedCodes = new Set([
+        'DAILY_LIMIT_REACHED',
+        'MAIL_QUOTA_EXHAUSTED',
+        'MANUAL_REVIEW_REQUIRED',
+        'REQUEST_ID_CONFLICT',
+        'REGISTRY_UNAVAILABLE',
+        'PDF_RETRY_ALLOWED',
+      ]);
+
+      const code = allowedCodes.has(result?.code)
+        ? result.code
+        : 'REGISTRATION_FAILED';
+
+      return respond(res, 502, { ok: false, code });
+    }
   } catch (error) {
     console.warn('[StreamPulse] Error de conexión con Apps Script:', {
       errorName: error?.name || 'UnknownError',

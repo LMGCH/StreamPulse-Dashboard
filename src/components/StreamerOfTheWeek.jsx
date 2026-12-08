@@ -139,8 +139,9 @@ export default function StreamerOfTheWeek() {
           </p>
         </div>
 
-        <span className="inline-flex w-fit shrink-0 items-center rounded-full border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300">
-          En preparación
+        <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          Abierta recomendaciones.
         </span>
       </div>
 

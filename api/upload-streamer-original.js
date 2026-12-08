@@ -1,5 +1,6 @@
 
-import { sanitizeImage } from './lib/image-sanitizer.js';
+import { sanitizeImage } from './_lib/image-sanitizer.js';
+import { requireStreamerSession } from './_lib/require-streamer-session.js';
 
 export const config = {
   api: {
@@ -103,6 +104,16 @@ export default async function handler(req, res) {
       code: 'INVALID_UPLOAD_ID',
       message: 'No se han recibido identificadores válidos.',
     });
+  }
+
+  const streamerSession = await requireStreamerSession(
+    req,
+    res,
+    requestId
+  );
+
+  if (!streamerSession) {
+    return;
   }
 
   let imageBuffer;

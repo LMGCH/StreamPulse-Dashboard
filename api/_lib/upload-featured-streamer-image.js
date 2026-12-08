@@ -5,9 +5,9 @@ import {
   getAdminSessionToken,
   isValidAdminSession,
   isAllowedAdminOrigin,
-} from './lib/admin-auth.js';
+} from './admin-auth.js';
 
-import { sanitizeImage } from './lib/image-sanitizer.js';
+import { sanitizeImage } from './image-sanitizer.js';
 
 const MAX_INPUT_BYTES = 4 * 1024 * 1024;
 const UPLOAD_TIMEOUT_MS = 10000;

@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import emblemStreamPulse from '../assets/EmblemaStreamPulse-512.png';
 import { toCanvas } from 'html-to-image';
 import FeaturedStreamerCard from './FeaturedStreamerCard';
+import StreamerInvitationsPanel from './StreamerInvitationsPanel';
 
 export default function PrivateStreamerPanel() {
     const [authChecked, setAuthChecked] = useState(false);
@@ -10,7 +11,7 @@ export default function PrivateStreamerPanel() {
     const [password, setPassword] = useState('');
     const [authLoading, setAuthLoading] = useState(true);
     const [authMessage, setAuthMessage] = useState('');
-  
+    const [activeTab, setActiveTab] = useState('featured');
     const [channelUrl, setChannelUrl] = useState('');
   const [streamer, setStreamer] = useState(null);
   const [description, setDescription] = useState('');
@@ -34,7 +35,7 @@ export default function PrivateStreamerPanel() {
 
   useEffect(() => {
     let cancelled = false;
-  
+
     async function checkSession() {
       try {
         const response = await fetch('/api/admin-session', {
@@ -42,9 +43,9 @@ export default function PrivateStreamerPanel() {
           credentials: 'same-origin',
           cache: 'no-store',
         });
-  
+
         const result = await response.json().catch(() => ({}));
-  
+
         if (!cancelled) {
           setAuthenticated(response.ok && result.authenticated === true);
         }
@@ -62,9 +63,9 @@ export default function PrivateStreamerPanel() {
         }
       }
     }
-  
+
     checkSession();
-  
+
     return () => {
       cancelled = true;
     };
@@ -172,7 +173,7 @@ export default function PrivateStreamerPanel() {
 
     return () => URL.revokeObjectURL(objectUrl);
   }, [uploadedImage]);
-  
+
   async function verifyChannel(event) {
     event.preventDefault();
     setMessage('');
@@ -228,6 +229,8 @@ export default function PrivateStreamerPanel() {
 
       const channel = result.channel;
 
+      setSavedFeaturedStreamerId(null);
+
       setStreamer({
         login: channel.login,
         displayName: channel.displayName,
@@ -247,7 +250,7 @@ export default function PrivateStreamerPanel() {
       setVerifying(false);
     }
   }
-  
+
   function handleImageUpload(event) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -274,22 +277,22 @@ export default function PrivateStreamerPanel() {
     setUploadedImageName(file.name);
     setMessage('Imagen seleccionada. Pendiente de guardar en Supabase.');
   }
-   
+
   async function uploadFeaturedStreamerImage(file) {
     const allowedTypes = [
       'image/jpeg',
       'image/png',
       'image/webp',
     ];
-  
+
     if (!allowedTypes.includes(file.type)) {
       throw new Error('Utiliza una imagen JPEG, PNG o WebP.');
     }
-  
+
     if (file.size === 0 || file.size > 4 * 1024 * 1024) {
       throw new Error('La imagen debe ocupar entre 1 byte y 4 MiB.');
     }
-  
+
     const response = await fetch(
       '/api/upload-featured-streamer-image',
       {
@@ -301,9 +304,9 @@ export default function PrivateStreamerPanel() {
         body: file,
       }
     );
-  
+
     const result = await response.json().catch(() => ({}));
-  
+
     if (
       !response.ok ||
       typeof result.path !== 'string' ||
@@ -313,12 +316,12 @@ export default function PrivateStreamerPanel() {
         result.error || 'No se ha podido guardar la imagen.'
       );
     }
-  
+
     return {
       path: result.path,
     };
   }
- 
+
   async function importFeaturedStreamerImage(url) {
     const response = await fetch('/api/import-featured-streamer-image', {
       method: 'POST',
@@ -345,8 +348,8 @@ export default function PrivateStreamerPanel() {
     return { path: result.path };
   }
 
-  
-  
+
+
 async function handlePrepare() {
   if (!streamer) {
     setMessage('Primero comprueba la URL del canal de Twitch.');
@@ -424,7 +427,7 @@ async function handlePrepare() {
         result.error || 'No se ha podido guardar la ficha en Supabase.'
       );
     }
-    
+
     setUploadedImagePath(imageResult.path);
     setSavedFeaturedStreamerId(result.id);
 
@@ -478,7 +481,7 @@ async function handlePrepare() {
         requestAnimationFrame(resolve);
       });
     });
-    
+
 
     await new Promise((resolve) => {
       requestAnimationFrame(() => {
@@ -508,7 +511,7 @@ async function handlePrepare() {
         left: 'auto',
       },
     });
-    
+
     const blob = await new Promise((resolve, reject) => {
       canvas.toBlob(
         (result) => {
@@ -537,9 +540,9 @@ async function handlePrepare() {
 
     setCourtesyLoading(true);
     setCourtesyMessage('Generando el PDF de cortesía...');
-    
+
     try {
-      await loadCourtesyCardData();   
+      await loadCourtesyCardData();
       const cardBlob = await captureCourtesyCard();
 
     const cardImage = await new Promise((resolve, reject) => {
@@ -604,7 +607,7 @@ async function handlePrepare() {
       setCourtesyLoading(false);
     }
   }
- 
+
   function handleImageUrl(value) {
     setSavedFeaturedStreamerId(null);
     setUploadedImage(null);
@@ -670,18 +673,18 @@ async function handlePrepare() {
   async function handleAdminLogout() {
     setAuthMessage('');
     setAuthLoading(true);
-  
+
     try {
       const response = await fetch('/api/admin-logout', {
         method: 'POST',
         credentials: 'same-origin',
       });
-  
+
       if (!response.ok) {
         setAuthMessage('No se ha podido cerrar la sesión.');
         return;
       }
-  
+
       setAuthenticated(false);
       setPassword('');
       setAuthMessage('');
@@ -780,6 +783,37 @@ async function handlePrepare() {
         </button>
       </div>
 
+      <div className="flex gap-2 border-b border-zinc-700 pb-3" role="tablist" aria-label="Secciones de administración">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'featured'}
+          onClick={() => setActiveTab('featured')}
+          className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${
+            activeTab === 'featured'
+              ? 'bg-purple-600 text-white'
+              : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700'
+          }`}
+        >
+          Destacado
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'invitations'}
+          onClick={() => setActiveTab('invitations')}
+          className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${
+            activeTab === 'invitations'
+            ? 'bg-emerald-600 text-white'
+            : 'bg-zinc-800 text-emerald-400 hover:bg-emerald-900/40'
+          }`}
+        >
+          Invitaciones
+        </button>
+      </div>
+
+      <div hidden={activeTab !== 'featured'}>
       <form onSubmit={verifyChannel} className="space-y-3">
         <label htmlFor="streamer-channel" className="block text-sm font-medium">
           URL del canal de Twitch
@@ -1097,6 +1131,12 @@ async function handlePrepare() {
           {message}
         </p>
       )}
+      </div>
+
+      {activeTab === 'invitations' && (
+        <StreamerInvitationsPanel />
+      )}
+
       <div
         ref={courtesyCardRef}
         aria-hidden="true"
@@ -1121,4 +1161,3 @@ async function handlePrepare() {
     </section>
   );
 }
-

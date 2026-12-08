@@ -6,13 +6,13 @@ import https from 'node:https';
 
 import ipaddr from 'ipaddr.js';
 
-import { sanitizeImage } from './lib/image-sanitizer.js';
+import { sanitizeImage } from './image-sanitizer.js';
 
 import {
   getAdminSessionToken,
   isValidAdminSession,
   isAllowedAdminOrigin,
-} from './lib/admin-auth.js';
+} from './admin-auth.js';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_URL_LENGTH = 2048;

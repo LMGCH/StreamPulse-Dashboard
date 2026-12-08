@@ -7,6 +7,8 @@ const menuItems = [
   { name: 'Streamers con más éxito', icon: '🎥' },
   { name: 'Próximos lanzamientos', icon: '🗓️' },
   { name: 'Comunidad', icon: '👥' },
+  { name: 'El tablón de los pioneros', icon: '🏆' },
+  { name: 'Herramientas', icon: '🛠️', badge: 'GRATIS' },
   { name: 'Política de privacidad', icon: '🔒' },
 ];
 
@@ -66,7 +68,7 @@ export const Sidebar = ({
       </div>
 
       <div className="shrink-0 border-t border-zinc-800 px-2 pt-3 text-[10px] text-zinc-500">
-        Proyecto educativo de portfolio
+        Descubre qué está explotando en Twitch ahora mismo
       </div>
     </aside>
   );

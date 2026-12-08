@@ -1,12 +1,83 @@
-
 {
-  "installCommand": "npm install",
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
-  "rewrites": [
-    {
-      "source": "/admin",
-      "destination": "/index.html"
-    }
-  ]
+    "installCommand":  "npm install",
+    "buildCommand":  "npm run build",
+    "outputDirectory":  "dist",
+    "rewrites":  [
+                     {
+                         "source":  "/api/releases",
+                         "destination":  "/api/content?action=releases"
+                     },
+                     {
+                         "source":  "/api/rumors",
+                         "destination":  "/api/content?action=rumors"
+                     },
+                     {
+                        "source": "/api/featured-streamer-public",
+                        "destination": "/api/streamer-week?action=public"
+                     },
+                     {
+                        "source": "/api/featured-streamer-cron",
+                        "destination": "/api/streamer-week?action=cron"
+                     },
+                     {
+                        "source": "/api/pioneers",
+                        "destination": "/api/streamer-week?action=pioneers"
+                     },
+                     {
+                         "source":  "/api/prepare-streamer-invitation",
+                         "destination":  "/api/invitations?action=prepare"
+                     },
+                     {
+                         "source":  "/api/start-streamer-invitation",
+                         "destination":  "/api/invitations?action=start"
+                     },
+                     {
+                         "source":  "/api/verify-streamer-invitation",
+                         "destination":  "/api/invitations?action=verify"
+                     },
+                     {
+                         "source":  "/api/streamer-invitation-session",
+                         "destination":  "/api/invitations?action=session"
+                     },
+                     {
+                         "destination":  "/api/admin?action=admin-login",
+                         "source":  "/api/admin-login"
+                     },
+                     {
+                         "destination":  "/api/admin?action=admin-logout",
+                         "source":  "/api/admin-logout"
+                     },
+                     {
+                         "destination":  "/api/admin?action=admin-session",
+                         "source":  "/api/admin-session"
+                     },
+                     {
+                         "destination":  "/api/admin?action=featured-streamer",
+                         "source":  "/api/featured-streamer"
+                     },
+                     {
+                         "destination":  "/api/admin?action=featured-streamer-calendar",
+                         "source":  "/api/featured-streamer-calendar"
+                     },
+                     {
+                         "destination":  "/api/admin?action=featured-streamer-courtesy",
+                         "source":  "/api/featured-streamer-courtesy"
+                     },
+                     {
+                         "destination":  "/api/admin?action=featured-streamer-courtesy-card",
+                         "source":  "/api/featured-streamer-courtesy-card"
+                     },
+                     {
+                         "destination":  "/api/admin?action=upload-featured-streamer-image",
+                         "source":  "/api/upload-featured-streamer-image"
+                     },
+                     {
+                         "destination":  "/api/admin?action=import-featured-streamer-image",
+                         "source":  "/api/import-featured-streamer-image"
+                     },
+                     {
+                         "source":  "/admin",
+                         "destination":  "/index.html"
+                     }
+                 ]
 }

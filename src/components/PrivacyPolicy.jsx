@@ -128,9 +128,14 @@ export default function PrivacyPolicy() {
               <li>Prevenir spam, automatizaciones abusivas, manipulación e intrusiones.</li>
             </ul>
             <p>
-              No vendemos datos personales, no elaboramos perfiles comerciales
-              de los visitantes y no utilizamos los datos de participación
-              para campañas publicitarias ajenas al proyecto.
+            <strong className="text-zinc-100">
+              Compromiso de privacidad:
+            </strong>{' '}
+            StreamPulse nunca venderá, alquilará ni comercializará datos
+            personales obtenidos a través de la plataforma, independientemente
+            de que sean públicos o privados. Tampoco elaboramos perfiles
+            comerciales de los visitantes ni utilizamos los datos de
+            participación para campañas publicitarias ajenas al proyecto.
             </p>
           </Section>
           <Section number="4" title="¿Qué información publicamos?">

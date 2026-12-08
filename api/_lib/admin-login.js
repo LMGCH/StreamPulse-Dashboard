@@ -4,7 +4,7 @@ import {
   createAdminSession,
   setAdminSessionCookie,
   isAllowedAdminOrigin,
-} from './lib/admin-auth.js';
+} from './admin-auth.js';
 
 const MAX_BODY_BYTES = 2048;
 

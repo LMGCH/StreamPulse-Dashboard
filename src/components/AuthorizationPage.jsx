@@ -26,63 +26,63 @@
         enlaceImagen: '',
         descripcion: '',
       });
-      
-      const actualizar = (campo, valor) => {
-        setForm((anterior) => ({
-          ...anterior,
-          [campo]: valor,
-        }));
 
-        if (campo === 'enlaceImagen') {
-          if (valor.trim()) {
-            setOrigenImagen('url');
-            setUploadId(crypto.randomUUID());
-          } else if (imagenSeleccionada) {
-            setOrigenImagen('local');
-          } else {
-            setOrigenImagen(null);
-            setUploadId(null);
+        const actualizar = (campo, valor) => {
+          setForm((anterior) => ({
+            ...anterior,
+            [campo]: valor,
+          }));
+
+          if (campo === 'enlaceImagen') {
+            if (valor.trim()) {
+              setOrigenImagen('url');
+              setUploadId(crypto.randomUUID());
+            } else if (imagenSeleccionada) {
+              setOrigenImagen('local');
+            } else {
+              setOrigenImagen(null);
+              setUploadId(null);
+            }
+
+            setImagenPreviaCargada(false);
+            setErrorImagen('');
           }
-        
-          setImagenPreviaCargada(false);
-          setErrorImagen('');
-        }
-      
-        const camposQueRequierenValidacion = [
-          'alias',
-          'canal',
-          'email',
-          'nombreLegal',
-          'enlaceImagen',
-          'descripcion',
-        ];
-      
-        if (camposQueRequierenValidacion.includes(campo)) {
-          setDatosValidados(false);
-          setErrorFormulario('');
-          setMensaje('');
-        }
-      };
+
+          const camposQueRequierenValidacion = [
+            'alias',
+            'canal',
+            'email',
+            'nombreLegal',
+            'enlaceImagen',
+            'descripcion',
+          ];
+
+          if (camposQueRequierenValidacion.includes(campo)) {
+            setDatosValidados(false);
+            setErrorFormulario('');
+            setMensaje('');
+          }
+        };
 
       async function verificarCanalTwitch() {
         const idVerificacion = ++verificacionTwitchIdRef.current;
-      
+
         setErrorTwitch('');
         setCanalVerificado(null);
-      
+
         const canalIntroducido = form.canal.trim();
-      
+
         let url;
-      
+
         try {
           url = new URL(canalIntroducido);
         } catch {
           setErrorTwitch('Introduce una URL válida de Twitch.');
           return;
         }
-      
+
         const match = url.pathname.match(/^\/([a-zA-Z0-9_]{1,25})\/?$/);
-      
+
         if (
           url.protocol !== 'https:' ||
           !['twitch.tv', 'www.twitch.tv'].includes(url.hostname.toLowerCase()) ||
@@ -96,9 +96,9 @@
           setErrorTwitch('Introduce la URL directa de tu canal de Twitch.');
           return;
         }
-      
+
         setVerificandoTwitch(true);
-      
+
         try {
           const response = await fetch('/api/verify-streamer', {
             method: 'POST',
@@ -109,29 +109,52 @@
               channelUrl: `https://www.twitch.tv/${match[1].toLowerCase()}`,
             }),
           });
-      
+
           const result = await response.json().catch(() => ({}));
 
           if (idVerificacion !== verificacionTwitchIdRef.current) {
             return;
           }
-          
+
           if (!response.ok || !result.found || !result.channel) {
             setErrorTwitch(
               result.error || 'No se ha podido verificar el canal en Twitch.'
             );
             return;
           }
-      
+
+          let loginVerificado = '';
+
+          try {
+            const urlCanal = new URL(result.channel.channelUrl);
+            loginVerificado = urlCanal.pathname
+              .split('/')
+              .filter(Boolean)[0]
+              ?.toLowerCase() || '';
+          } catch {
+            setErrorTwitch('No se ha podido identificar el canal verificado.');
+            return;
+          }
+
+          if (
+            !twitchLoginInvitado ||
+            loginVerificado !== twitchLoginInvitado.toLowerCase()
+          ) {
+            setErrorTwitch(
+              'El canal de Twitch no coincide con la invitación recibida.'
+            );
+            return;
+          }
+
           setCanalVerificado(result.channel);
-      
+
           setForm((anterior) => ({
             ...anterior,
             canal: result.channel.channelUrl,
             alias: result.channel.displayName,
             enlaceAvatar: result.channel.profileImageUrl || '',
           }));
-      
+
           setDatosValidados(false);
           setErrorFormulario('');
           setMensaje('');
@@ -194,8 +217,8 @@
           />
           <span>{texto}</span>
         </label>
-      ); 
-    
+      );
+
       function validarDatos() {
         if (
           !canalVerificado ||
@@ -208,7 +231,7 @@
           setDatosValidados(false);
           return error;
         }
-      
+
         const obligatorios = [
           ['alias', 'el alias'],
           ['canal', 'el canal de Twitch'],
@@ -216,7 +239,7 @@
           ['nombreLegal', 'el nombre legal'],
           ['descripcion', 'la presentación'],
         ];
-      
+
         for (const [campo, etiqueta] of obligatorios) {
           if (!String(form[campo] ?? '').trim()) {
             const error = `Debes completar ${etiqueta}.`;
@@ -225,23 +248,23 @@
             return error;
           }
         }
-      
+
         const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
           form.email.trim()
         );
-      
+
         if (!emailValido) {
           const error = 'Introduce un correo electrónico válido.';
           setErrorFormulario(error);
           setDatosValidados(false);
           return error;
         }
-      
+
         const twitchValido =
           /^https:\/\/(?:www\.)?twitch\.tv\/[a-zA-Z0-9_]{1,25}\/?$/i.test(
             form.canal.trim()
           );
-      
+
         if (!twitchValido) {
           const error =
             'Introduce una URL válida de tu canal de Twitch, comenzando por https://.';
@@ -249,7 +272,7 @@
           setDatosValidados(false);
           return error;
         }
-      
+
         // Validar la imagen que está activa en la vista previa.
         if (!origenImagen || !imagenVistaPrevia || !imagenPreviaCargada) {
           const error =
@@ -306,10 +329,20 @@
         setDatosValidados(true);
         return true;
       }
-      
+
       const [enviando, setEnviando] = useState(false);
       const [mensaje, setMensaje] = useState('');
       const [requestId, setRequestId] = useState(null);
+      const [invitacionId, setInvitacionId] = useState(null);
+      const [sesionActiva, setSesionActiva] = useState(false);
+      const [comprobandoSesion, setComprobandoSesion] = useState(true);
+      const [contrasenaInvitacion, setContrasenaInvitacion] = useState('');
+      const [verificandoInvitacion, setVerificandoInvitacion] = useState(false);
+      const [errorInvitacion, setErrorInvitacion] = useState('');
+      const [twitchLoginInvitado, setTwitchLoginInvitado] = useState('');
+      const [invitacionNoDisponible, setInvitacionNoDisponible] = useState(false);
+      const [autorizacionRegistrada, setAutorizacionRegistrada] = useState(false);
+      const [errorTemporalSesion, setErrorTemporalSesion] = useState(false);
       const [imagenSeleccionada, setImagenSeleccionada] = useState(null);
       const [uploadId, setUploadId] = useState(null);
       const [vistaPreviaImagen, setVistaPreviaImagen] = useState('');
@@ -330,12 +363,167 @@
           URL.revokeObjectURL(url);
         };
       }, [imagenSeleccionada]);
-        
+
+      useEffect(() => {
+        let cancelado = false;
+
+        const comprobarSesion = async () => {
+          const parametros = new URLSearchParams(window.location.search);
+          const idInvitacion = parametros.get('invitation');
+
+          if (!idInvitacion) {
+            setErrorInvitacion('No se ha encontrado un enlace de invitación válido.');
+            setComprobandoSesion(false);
+            return;
+          }
+
+          setInvitacionId(idInvitacion);
+          setRequestId(idInvitacion);
+
+          try {
+            const response = await fetch('/api/streamer-invitation-session', {
+              method: 'GET',
+              cache: 'no-store',
+            });
+
+            const result = await response.json();
+
+            if (cancelado) return;
+
+            if (
+              response.ok &&
+              result.ok === true &&
+              result.request_id === idInvitacion
+            ) {
+              setSesionActiva(true);
+              setTwitchLoginInvitado(result.twitch_login);
+              setErrorInvitacion('');
+              setInvitacionNoDisponible(false);
+              setErrorTemporalSesion(false);
+              return;
+            }
+
+            if (
+              result.code === 'STREAMER_SESSION_REQUIRED' ||
+              result.code === 'STREAMER_SESSION_INVALID'
+            ) {
+              setSesionActiva(false);
+              setErrorInvitacion('');
+              return;
+            }
+
+            if (result.code === 'STREAMER_INVITATION_UNAVAILABLE') {
+              setSesionActiva(false);
+              setInvitacionNoDisponible(true);
+              setErrorInvitacion(
+                'Esta invitación ya no está disponible. Contacta con StreamPulse si necesitas ayuda.'
+              );
+              return;
+            }
+
+            setSesionActiva(false);
+            setErrorTemporalSesion(true);
+            setErrorInvitacion(
+              'No se ha podido comprobar tu invitación temporalmente. Inténtalo de nuevo más tarde.'
+            );
+          } catch {
+            if (!cancelado) {
+              setSesionActiva(false);
+              setErrorTemporalSesion(true);
+              setErrorInvitacion(
+                'No se ha podido conectar para comprobar tu invitación. Inténtalo de nuevo más tarde.'
+              );
+            }
+          } finally {
+            if (!cancelado) {
+              setComprobandoSesion(false);
+            }
+          }
+        };
+
+        comprobarSesion();
+
+        return () => {
+          cancelado = true;
+        };
+      }, []);
+
+
+      const verificarInvitacion = async (event) => {
+        event.preventDefault();
+
+        if (!invitacionId || !contrasenaInvitacion.trim()) {
+          setErrorInvitacion('Introduce la contraseña de tu invitación.');
+          return;
+        }
+
+        setVerificandoInvitacion(true);
+        setErrorInvitacion('');
+
+        try {
+          const response = await fetch('/api/verify-streamer-invitation', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              request_id: invitacionId,
+              password: contrasenaInvitacion,
+            }),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok || result.ok !== true) {
+            if (response.status === 429) {
+              setErrorInvitacion(
+                result.error || 'Demasiados intentos. Espera a que termine el bloqueo temporal.'
+              );
+            } else if (response.status >= 500) {
+              setErrorTemporalSesion(true);
+              setErrorInvitacion(
+                'No se ha podido verificar la invitación por un problema temporal del servidor. Inténtalo más tarde.'
+              );
+            } else {
+              setErrorInvitacion(
+                result.error || 'No se ha podido validar la invitación.'
+              );
+            }
+
+            return;
+          }
+
+          setRequestId(invitacionId);
+          setTwitchLoginInvitado(result.twitch_login);
+          setSesionActiva(true);
+          setInvitacionNoDisponible(false);
+          setErrorTemporalSesion(false);
+          setContrasenaInvitacion('');
+          setErrorInvitacion('');
+        } catch {
+          setErrorInvitacion('No se ha podido conectar para validar la invitación.');
+        } finally {
+          setVerificandoInvitacion(false);
+        }
+      };
+
       const enviarFormulario = async (event) => {
         event.preventDefault();
-      
+
+        if (
+          !sesionActiva ||
+          !invitacionId ||
+          requestId !== invitacionId
+        ) {
+          setTipoMensaje('error');
+          setMensaje(
+            'Tu sesión de invitación no está activa. Vuelve a validar tu contraseña antes de enviar.'
+          );
+          return;
+        }
+
         const resultadoValidacion = validarDatos();
-      
+
         if (resultadoValidacion !== true) {
           setActiveTab('materiales');
           setTipoMensaje('error');
@@ -346,7 +534,7 @@
           );
           return;
         }
-      
+
         if (
           !form.enlaceCanal ||
           !form.presentacion ||
@@ -362,6 +550,7 @@
           );
           return;
         }
+
         // Capturar los datos y materiales que se enviarán.
         // Los cambios posteriores del formulario no modificarán esta solicitud.
         const datosSolicitud = { ...form };
@@ -369,19 +558,18 @@
         const origenImagenSolicitud = origenImagen;
         const imagenVistaPreviaSolicitud = imagenVistaPrevia;
         const uploadIdSolicitud = uploadId;
-      
-        const idSolicitud = requestId || crypto.randomUUID();
-        setRequestId(idSolicitud);
-      
+
+        const idSolicitud = invitacionId;
+
         setEnviando(true);
         setTipoMensaje('error');
         setMensaje('');
-      
+
         try {
           let imagenOriginalId = '';
           const enlaceImagen = datosSolicitud.enlaceImagen.trim();
           const uploadIdActivo = uploadIdSolicitud || crypto.randomUUID();
-      
+
           setUploadId(uploadIdActivo);
 
           if (origenImagenSolicitud === 'local') {
@@ -459,7 +647,7 @@
           } else {
             throw new Error('ORIGINAL_IMAGE_UPLOAD_FAILED');
           }
-      
+
           // Registrar la solicitud una vez confirmada la imagen.
           const response = await fetch(
             '/api/submit-streamer-application',
@@ -474,14 +662,14 @@
                 canal: datosSolicitud.canal,
                 email: datosSolicitud.email,
                 nombreLegal: datosSolicitud.nombreLegal,
-              
+
                 permisos: {
                   enlaceCanal: datosSolicitud.enlaceCanal,
                   presentacion: datosSolicitud.presentacion,
                   avatar: datosSolicitud.avatar,
                   fotografia: datosSolicitud.fotografia,
                 },
-              
+
                 comentarios: datosSolicitud.comentarios,
                 mayorEdad: datosSolicitud.mayorEdad,
                 acepta: datosSolicitud.acepta,
@@ -494,22 +682,68 @@
               }),
             }
           );
-      
+
           const result = await response.json();
-      
+
+          if (result?.authorization_registered === true) {
+            setAutorizacionRegistrada(true);
+            setSesionActiva(false);
+
+            const identificador = result.requestId || idSolicitud;
+
+            if (result.code === 'AUTHORIZATION_REGISTERED_COMPLETION_PENDING') {
+              setTipoMensaje('warning');
+              setMensaje(
+                `La autorización ${identificador} ha quedado registrada, pero no se ha podido cerrar automáticamente la invitación. No vuelvas a enviarla; contacta con StreamPulse indicando este identificador.`
+              );
+            } else if (result.deliveryStatus === 'pending_review') {
+              setTipoMensaje('warning');
+              setMensaje(
+                `La autorización ${identificador} ha quedado registrada. El envío del justificante necesita una revisión manual. No vuelvas a enviar la solicitud; contacta con StreamPulse indicando este identificador.`
+              );
+            } else {
+              setTipoMensaje('success');
+              setMensaje(
+                `La autorización ha quedado registrada y el justificante se ha enviado correctamente. Identificador: ${identificador}`
+              );
+            }
+
+            return;
+          }
+
           if (!response.ok || !result.ok) {
             throw new Error(result.code || 'SEND_FAILED');
           }
-      
+
           setTipoMensaje('success');
           setMensaje(
             `Solicitud recibida. Guarda tu identificador: ${result.requestId}`
           );
-      
+
         } catch (error) {
           const codigo = error instanceof Error ? error.message : '';
-        
-          if (codigo === 'PDF_RETRY_ALLOWED') {
+
+          if (
+            codigo === 'STREAMER_SESSION_REQUIRED' ||
+            codigo === 'STREAMER_SESSION_INVALID'
+          ) {
+            setSesionActiva(false);
+            setErrorInvitacion(
+              'Tu sesión ha caducado. Introduce de nuevo la contraseña de tu invitación para continuar.'
+            );
+          } else if (codigo === 'STREAMER_INVITATION_UNAVAILABLE') {
+            setSesionActiva(false);
+            setInvitacionNoDisponible(true);
+            setErrorInvitacion(
+              'Esta invitación ya no está disponible. Contacta con StreamPulse si necesitas ayuda.'
+            );
+          } else if (codigo === 'STREAMER_SESSION_VERIFICATION_UNAVAILABLE') {
+            setSesionActiva(false);
+            setErrorTemporalSesion(true);
+            setErrorInvitacion(
+              'No se ha podido comprobar tu sesión temporalmente. Vuelve a intentarlo más tarde.'
+            );
+          } else if (codigo === 'PDF_RETRY_ALLOWED') {
             setMensaje(
               `No se ha podido generar el justificante de tu solicitud ${idSolicitud}. Puedes intentarlo una vez más. Conserva el mismo identificador y no cambies los datos ni la imagen.`
             );
@@ -580,7 +814,7 @@
 
         } finally {
           setEnviando(false);
-      
+
           requestAnimationFrame(() => {
             mensajeResultadoRef.current?.focus();
             mensajeResultadoRef.current?.scrollIntoView({
@@ -597,6 +831,232 @@
         : origenImagen === 'url'
           ? form.enlaceImagen.trim()
           : '';
+          if (comprobandoSesion) {
+            return (
+              <main className="mx-auto w-full max-w-3xl py-8 text-center">
+                <p className="text-zinc-300">
+                  Comprobando tu invitación...
+                </p>
+              </main>
+            );
+          }
+
+          if (autorizacionRegistrada) {
+            return (
+              <main className="mx-auto w-full max-w-3xl py-8">
+                <div className="rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-6 text-center">
+                  <h1 className="text-2xl font-bold text-white">
+                    Autorización registrada
+                  </h1>
+                  <p className="mt-4 text-sm leading-6 text-emerald-100" role="status" aria-live="polite">
+                    {mensaje}
+                  </p>
+                </div>
+              </main>
+            );
+          }
+
+          if (!invitacionId) {
+            return (
+              <main className="mx-auto w-full max-w-3xl py-8">
+                <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-6">
+                  <h2 className="text-lg font-semibold text-white">
+                    Invitación no válida
+                  </h2>
+                  <p className="mt-2 text-sm text-zinc-300">
+                    {errorInvitacion || 'Necesitas acceder mediante el enlace privado que te ha facilitado StreamPulse.'}
+                  </p>
+                </div>
+              </main>
+            );
+          }
+
+          if (invitacionNoDisponible) {
+            return (
+              <main className="mx-auto w-full max-w-3xl py-8">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center">
+                  <h1 className="text-2xl font-bold text-white">
+                    Invitación no disponible
+                  </h1>
+                  <p className="mt-4 text-sm text-zinc-400" role="alert">
+                    {errorInvitacion}
+                  </p>
+                </div>
+              </main>
+            );
+          }
+
+          if (errorTemporalSesion) {
+            return (
+              <main className="mx-auto w-full max-w-3xl py-8">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center">
+                  <h1 className="text-2xl font-bold text-white">
+                    No se ha podido comprobar la invitación
+                  </h1>
+                  <p className="mt-4 text-sm text-zinc-400" role="alert">
+                    {errorInvitacion}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="mt-6 rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-cyan-400"
+                  >
+                    Volver a comprobar
+                  </button>
+                </div>
+              </main>
+            );
+          }
+
+
+          if (!sesionActiva) {
+            return (
+              <main className="mx-auto w-full max-w-3xl py-8">
+                <header className="mb-8 text-center">
+                  <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-cyan-400">
+                    StreamPulse
+                  </p>
+                  <h1 className="text-3xl font-bold text-white">
+                    Acceso a la autorización
+                  </h1>
+                  <p className="mt-3 text-sm text-zinc-400">
+                    Introduce la contraseña recibida en tu invitación privada.
+                  </p>
+                </header>
+
+                <section className="space-y-5">
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                    <h2 className="text-xl font-semibold text-white">
+                      Antes de comenzar
+                    </h2>
+
+                    <p className="mt-3 text-sm leading-6 text-zinc-300">
+                      Para preparar tu ficha de Streamer de la semana,
+                      necesitarás aportar:
+                    </p>
+
+                    <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-zinc-300">
+                      <li>Una imagen representativa de ti como creador.</li>
+                      <li>
+                        Una breve presentación, saludo o invitación a tu canal
+                        de Twitch, escrita con tus propias palabras.
+                      </li>
+                      <li>
+                        Los datos necesarios para completar el formulario
+                        de autorización de uso de esos materiales.
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-6">
+                    <h2 className="text-lg font-semibold text-white">
+                      Tus tres accesos
+                    </h2>
+
+                    <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-zinc-300">
+                      <li>
+                        Dispones de hasta tres entradas correctas al formulario
+                        de autorización.
+                      </li>
+                      <li>
+                        Cada contraseña correcta que te permita entrar consume
+                        un acceso.
+                      </li>
+                      <li>
+                        Una contraseña incorrecta no consume ningún acceso.
+                        El sistema puede aplicar un bloqueo temporal si detecta
+                        demasiados intentos fallidos.
+                      </li>
+                      <li>
+                        Puedes entrar para revisar el formulario, leer las condiciones,
+                        informarte y decidir con tranquilidad. Puedes salir sin enviar
+                        la solicitud y regresar mientras conserves accesos.
+                      </li>
+                      <li>
+                        Cada sesión dura 60 minutos para que puedas examinar el
+                        formulario, leer las condiciones y preparar tu participación
+                        sin prisas. Completarlo suele llevar menos de cinco minutos,
+                        pero no necesitas hacerlo con rapidez. Si la sesión caduca,
+                        necesitarás consumir otro acceso para volver a entrar.
+                      </li>
+                      <li>
+                        <strong className="text-white">
+                          Cuando envíes tu solicitud de autorización, se consumirán
+                          todos los accesos que todavía tengas disponibles.
+                          La invitación quedará cerrada y no podrás volver a entrar
+                          ni presentar otra solicitud con esta invitación.
+                        </strong>
+                      </li>
+                      <li>
+                        La invitación está vinculada exclusivamente al canal de Twitch
+                        nominado. Los accesos no pueden utilizarse para presentar
+                        otros canales.
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                    <h2 className="text-lg font-semibold text-white">
+                      Sobre la publicación
+                    </h2>
+
+                    <p className="mt-3 text-sm leading-6 text-zinc-300">
+                      Si aceptas la invitación y concedes las autorizaciones
+                      solicitadas, StreamPulse tiene previsto publicar tu ficha.
+                      La semana concreta se comunicará por separado. Hasta que
+                      recibas esa confirmación, no tendrás asignada una semana.
+                      Si hay más participantes que semanas disponibles, podrá
+                      existir una lista de espera.
+                    </p>
+                  </div>
+
+                  <form
+                    onSubmit={verificarInvitacion}
+                    className="space-y-5 rounded-2xl border border-white/10 bg-white/[0.03] p-6"
+                  >
+                    <h2 className="text-xl font-semibold text-white">
+                      Acceder a tu invitación
+                    </h2>
+
+                    <label
+                      htmlFor="invitacion-password"
+                      className="block text-sm font-medium text-zinc-200"
+                    >
+                      Contraseña de invitación
+                    </label>
+
+                    <input
+                      id="invitacion-password"
+                      type="password"
+                      value={contrasenaInvitacion}
+                      onChange={(event) => setContrasenaInvitacion(event.target.value)}
+                      maxLength={128}
+                      autoComplete="current-password"
+                      required
+                      className="w-full rounded-xl border border-white/10 bg-black/30 p-3 text-white"
+                    />
+
+                    {errorInvitacion && (
+                      <p className="text-sm text-red-400" role="alert">
+                        {errorInvitacion}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={verificandoInvitacion}
+                      className="w-full rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {verificandoInvitacion
+                        ? 'Verificando...'
+                        : 'Acceder a la autorización'}
+                    </button>
+                  </form>
+                </section>
+              </main>
+            );
+          }
+
       return (
         <main className="mx-auto w-full max-w-3xl py-8">
           <header className="mb-8 text-center">
@@ -612,7 +1072,7 @@
               Completa la autorización y aporta los materiales para preparar tu ficha.
             </p>
           </header>
-          
+
           <div className="mb-6 grid grid-cols-2 gap-3" role="tablist" aria-label="Formulario de participación">
             <button
               type="button"
@@ -639,7 +1099,7 @@
               aria-controls="panel-autorizacion"
               onClick={() => {
                 const resultado = validarDatos();
-              
+
                 if (resultado === true) {
                   setMensaje('');
                   setActiveTab('autorizacion');
@@ -660,7 +1120,7 @@
           </div>
 
           <form onSubmit={enviarFormulario} className="space-y-6">
-          
+
           {mensaje && (
             <div
               ref={mensajeResultadoRef}
@@ -773,29 +1233,29 @@
                   </h2>
 
                   <h3 className="mb-3 text-base font-semibold text-white">
-                  Una vez recibida tu solicitud y concedidas las autorizaciones correspondientes, 
+                  Una vez recibida tu solicitud y concedidas las autorizaciones correspondientes,
                   prepararemos tu ficha para su publicación.
                   </h3>
 
                   <p className="text-sm leading-7 text-zinc-300">
-                  Antes de publicarla, te enviaremos por correo electrónico, como cortesía, 
+                  Antes de publicarla, te enviaremos por correo electrónico, como cortesía,
                   una captura de cómo quedará presentada en StreamPulse.
 
-                  Esta vista previa tiene dos objetivos: que puedas ver cómo se mostrará tu ficha y 
-                  que tengas la oportunidad de comunicarnos cualquier error que detectes en tus datos, 
+                  Esta vista previa tiene dos objetivos: que puedas ver cómo se mostrará tu ficha y
+                  que tengas la oportunidad de comunicarnos cualquier error que detectes en tus datos,
                   tu presentación o los materiales utilizados.
                   </p>
 
                   <p className="mt-3 text-sm leading-7 text-zinc-300">
-                  Esta revisión es exclusivamente informativa y no requiere una nueva autorización. 
+                  Esta revisión es exclusivamente informativa y no requiere una nueva autorización.
                   Los permisos de uso necesarios ya se han concedido al enviar la solicitud.
                   </p>
 
                   <p className="mt-3 text-sm leading-7 text-zinc-300">
-                    Si detectas algún error, puedes comunicárnoslo para que lo corrijamos antes de la 
+                    Si detectas algún error, puedes comunicárnoslo para que lo corrijamos antes de la
                     publicación.
                     {" "}<strong className="text-white">
-                    Si no recibimos ninguna observación, entenderemos que no has señalado ningún error y 
+                    Si no recibimos ninguna observación, entenderemos que no has señalado ningún error y
                     la ficha continuará su proceso de publicación conforme a las autorizaciones concedidas
                     inicialmente.
                     </strong>{" "}
@@ -853,7 +1313,7 @@
                     <p>
                         <strong className="text-white">Datos tratados:</strong> datos
                         identificativos y de contacto, alias público, enlace al canal,
-                        materiales aportados, presentación propuesta y documentación 
+                        materiales aportados, presentación propuesta y documentación
                         relacionada con la autorización.
                     </p>
 
@@ -936,14 +1396,14 @@
                 'He leído y acepto las condiciones de participación y las cuatro autorizaciones descritas.',
                 true
                 )}
-                
+
                 <h3>Justificante de autorización</h3>
                 <p className="mt-4 text-xs leading-5 text-amber-200/80">
                   Una vez recibida tu solicitud, te enviaremos por correo electrónico un
                   justificante en PDF con el identificador de la solicitud, la fecha y
                   hora de recepción, la versión de las condiciones y las cuatro autoriza-
-                  ciones otorgadas y registradas. Este documento confirma el registro de 
-                  tu solicitud y te permite conservar una copia de las condiciones y los 
+                  ciones otorgadas y registradas. Este documento confirma el registro de
+                  tu solicitud y te permite conservar una copia de las condiciones y los
                   permisos declarados.
                   No implica que la ficha se haya publicado ni constituye una aprobación
                   del contenido final.
@@ -980,9 +1440,9 @@
                           onChange={(event) => {
                             verificacionTwitchIdRef.current += 1;
                             setVerificandoTwitch(false);
-                          
+
                             const valor = event.target.value;
-                          
+
                             actualizar('canal', valor);
                             setCanalVerificado(null);
                             setErrorTwitch('');
@@ -994,7 +1454,7 @@
                               enlaceAvatar: '',
                             }));
 
-                            
+
 
                           }}
                           placeholder="https://www.twitch.tv/nombrecanal"
@@ -1077,7 +1537,7 @@
                         onChange={(event) => {
                           const archivo = event.target.files?.[0] || null;
                           setErrorImagen('');
-                        
+
                           if (!archivo) {
                             setImagenSeleccionada(null);
                             setUploadId(null);
@@ -1087,13 +1547,13 @@
                             setImagenPreviaCargada(false);
                             return;
                           }
-                        
+
                           const tiposPermitidos = [
                             'image/jpeg',
                             'image/png',
                             'image/webp',
                           ];
-                        
+
                           if (!tiposPermitidos.includes(archivo.type)) {
                             setImagenSeleccionada(null);
                             setUploadId(null);
@@ -1105,7 +1565,7 @@
                             setErrorImagen('Selecciona una imagen JPG, PNG o WebP.');
                             return;
                           }
-                        
+
                           if (archivo.size > 2 * 1024 * 1024) {
                             setImagenSeleccionada(null);
                             setUploadId(null);
@@ -1117,7 +1577,7 @@
                             setErrorImagen('La imagen no puede superar los 2 MB.');
                             return;
                           }
-                        
+
                           setUploadId(crypto.randomUUID());
                           setImagenSeleccionada(archivo);
                           setOrigenImagen('local');
@@ -1141,7 +1601,7 @@
                               form.enlaceImagen.trim() ? 'url' : null
                             );
                             setImagenPreviaCargada(false);
-                          
+
                             const selector = document.getElementById('imagenSeleccionada');
                             if (selector) selector.value = '';
                           }}
@@ -1161,7 +1621,7 @@
                       </p>
                     )}
                   </div>
-                  
+
                   {imagenVistaPrevia && (
                     <div className="border-t border-zinc-700 pt-6">
                       <p className="mb-4 text-sm font-semibold text-zinc-300">

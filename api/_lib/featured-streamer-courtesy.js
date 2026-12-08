@@ -2,7 +2,7 @@ import {
   getAdminSessionToken,
   isValidAdminSession,
   isAllowedAdminOrigin,
-} from './lib/admin-auth.js';
+} from './admin-auth.js';
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_CARD_IMAGE_BYTES = 2.5 * 1024 * 1024;
 const IMAGE_URL_DURATION_SECONDS = 600;

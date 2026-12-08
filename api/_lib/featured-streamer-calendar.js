@@ -3,7 +3,7 @@ import {
   getAdminSessionToken,
   isValidAdminSession,
   isAllowedAdminOrigin,
-} from './lib/admin-auth.js';
+} from './admin-auth.js';
 
 const TIME_ZONE = 'Europe/Madrid';
 const MONTHS_AHEAD = 3;

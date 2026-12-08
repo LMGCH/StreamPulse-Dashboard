@@ -3,7 +3,7 @@ import {
   getAdminSessionToken,
   isValidAdminSession,
   isAllowedAdminOrigin,
-} from './lib/admin-auth.js';
+} from './admin-auth.js';
 
 const MAX_BODY_BYTES = 2048;
 const ALLOWED_IMAGE_PATH =
@@ -211,178 +211,90 @@ export default async function handler(req, res) {
       });
     }
 
-    // Comprobar que la semana no esté ocupada por otra ficha activa.
-    const requestedEndDate = addDays(startDate, 6);
-
-    const occupiedWeekUrl = new URL(
-      `${config.url}/rest/v1/featured_streamer`
-    );
-
-    occupiedWeekUrl.searchParams.set('select', 'id,start_date,end_date,status');
-    occupiedWeekUrl.searchParams.set('status', 'in.(scheduled,published)');
-    occupiedWeekUrl.searchParams.set('start_date', `lte.${requestedEndDate}`);
-    occupiedWeekUrl.searchParams.set('end_date', `gte.${startDate}`);
-    occupiedWeekUrl.searchParams.set('limit', '1');
-
-    const occupiedWeekResponse = await fetch(occupiedWeekUrl, {
-      method: 'GET',
-      headers: {
-        apikey: config.key,
-        Authorization: `Bearer ${config.key}`,
-      },
-      signal: AbortSignal.timeout(10000),
-    });
-
-    if (!occupiedWeekResponse.ok) {
-      console.error(
-        'No se pudo comprobar si la semana está ocupada:',
-        occupiedWeekResponse.status
-      );
-
-      return sendJson(res, 502, {
-        error: 'No se ha podido comprobar la disponibilidad de la semana.',
-      });
-    }
-
-    const occupiedRows = await occupiedWeekResponse.json();
-
-    if (Array.isArray(occupiedRows) && occupiedRows.length > 0) {
-      return sendJson(res, 409, {
-        error: 'Esta semana ya tiene una ficha programada o publicada.',
-      });
-    }
-
-    // Evitar registrar de nuevo un canal ya programado o publicado.
-    const duplicateUrl = new URL(
-      `${config.url}/rest/v1/featured_streamer`
-    );
-
-    duplicateUrl.searchParams.set('select', 'id,status');
-    duplicateUrl.searchParams.set('twitch_login', `eq.${login}`);
-    duplicateUrl.searchParams.set('status', 'in.(scheduled,published)');
-    duplicateUrl.searchParams.set('limit', '1');
-
-    const duplicateResponse = await fetch(duplicateUrl, {
-      method: 'GET',
-      headers: {
-        apikey: config.key,
-        Authorization: `Bearer ${config.key}`,
-      },
-      signal: AbortSignal.timeout(10000),
-    });
-
-    if (!duplicateResponse.ok) {
-      console.error(
-        'No se pudo comprobar si el canal ya está registrado:',
-        duplicateResponse.status
-      );
-
-      return sendJson(res, 502, {
-        error: 'No se ha podido comprobar si ya existe una ficha para este canal.',
-      });
-    }
-
-    const existingRows = await duplicateResponse.json();
-
-    if (Array.isArray(existingRows) && existingRows.length > 0) {
-      return sendJson(res, 409, {
-        error: 'Este canal ya tiene una ficha programada o publicada.',
-      });
-    }
-
-    // Evitar que un canal aparezca en semanas consecutivas.
-    const previousWeekStart = addDays(startDate, -7);
-    const previousWeekEnd = addDays(startDate, -1);
-
-    const previousWeekUrl = new URL(
-      `${config.url}/rest/v1/featured_streamer`
-    );
-
-    previousWeekUrl.searchParams.set('select', 'id,start_date,end_date');
-    previousWeekUrl.searchParams.set('twitch_login', `eq.${login}`);
-    previousWeekUrl.searchParams.set('status', 'eq.archived');
-    previousWeekUrl.searchParams.set('start_date', `eq.${previousWeekStart}`);
-    previousWeekUrl.searchParams.set('end_date', `eq.${previousWeekEnd}`);
-    previousWeekUrl.searchParams.set('limit', '1');
-
-    const previousWeekResponse = await fetch(previousWeekUrl, {
-      method: 'GET',
-      headers: {
-        apikey: config.key,
-        Authorization: `Bearer ${config.key}`,
-      },
-      signal: AbortSignal.timeout(10000),
-    });
-
-    if (!previousWeekResponse.ok) {
-      console.error(
-        'No se pudo comprobar el historial del canal:',
-        previousWeekResponse.status
-      );
-
-      return sendJson(res, 502, {
-        error: 'No se ha podido comprobar el historial del canal.',
-      });
-    }
-
-    const previousWeekRows = await previousWeekResponse.json();
-
-    if (Array.isArray(previousWeekRows) && previousWeekRows.length > 0) {
-      return sendJson(res, 409, {
-        error: 'Este canal ya fue destacado la semana anterior y no puede repetirse en semanas consecutivas.',
-      });
-    }
-
-    const record = {
-      twitch_login: login,
-      display_name: displayName.trim(),
-      channel_url: `https://www.twitch.tv/${login}`,
-      profile_image_url:
-        typeof profileImageUrl === 'string' &&
-        profileImageUrl.startsWith('https://')
-          ? profileImageUrl
-          : null,
-      // Se guarda la ruta del objeto privado, no una URL temporal.
-      main_image_url: mainImagePath,
-      description: description.trim(),
-      consent_confirmed: true,
-      start_date: startDate,
-      end_date: addDays(startDate, 6),
-      status: 'scheduled',
-    };
-
-
+    // Registrar la ficha mediante una única operación SQL transaccional.
     const response = await fetch(
-      `${config.url}/rest/v1/featured_streamer`,
+      `${config.url}/rest/v1/rpc/register_featured_streamer`,
       {
         method: 'POST',
         headers: {
           apikey: config.key,
           Authorization: `Bearer ${config.key}`,
           'Content-Type': 'application/json',
-          Prefer: 'return=representation',
         },
-        body: JSON.stringify(record),
+        body: JSON.stringify({
+          p_twitch_login: login,
+          p_display_name: displayName.trim(),
+          p_profile_image_url:
+            typeof profileImageUrl === 'string' &&
+            profileImageUrl.startsWith('https://')
+              ? profileImageUrl
+              : null,
+          p_main_image_path: mainImagePath,
+          p_description: description.trim(),
+          p_start_date: startDate,
+        }),
         signal: AbortSignal.timeout(10000),
       }
     );
 
     if (!response.ok) {
       const details = await response.text();
+
       console.error(
-        'Error al guardar la ficha destacada:',
+        'Error al registrar la ficha mediante RPC:',
         response.status,
         details.slice(0, 300)
       );
 
       return sendJson(res, 502, {
-        error: 'Supabase no ha podido guardar la ficha.',
+        error: 'Supabase no ha podido registrar la ficha.',
       });
     }
 
-    const rows = await response.json();
+    const result = await response.json();
 
-    if (!Array.isArray(rows) || !rows[0]) {
+    if (result?.ok === false) {
+      const conflicts = {
+        occupied_week:
+          'Esta semana ya tiene una ficha programada o publicada.',
+        duplicate_channel:
+          'Este canal ya tiene una ficha programada o publicada.',
+        previous_week:
+          'Este canal ya fue destacado la semana anterior y no puede repetirse en semanas consecutivas.',
+        active_invitation:
+          'Este canal tiene una invitación activa y no puede programarse todavía.',
+        revoked:
+          'Este canal tiene una invitación revocada y no puede publicarse.',
+      };
+
+      const message = conflicts[result.error_code];
+
+      if (!message) {
+        console.error(
+          'La función SQL devolvió un conflicto desconocido:',
+          result.error_code
+        );
+
+        return sendJson(res, 502, {
+          error: 'Supabase ha devuelto una respuesta no reconocida.',
+        });
+      }
+
+      return sendJson(res, 409, { error: message });
+    }
+
+    if (
+      result?.ok !== true ||
+      !result.id ||
+      result.status !== 'scheduled' ||
+      result.start_date !== startDate ||
+      result.end_date !== addDays(startDate, 6)
+    ) {
+      console.error(
+        'Respuesta inesperada al registrar la ficha:',
+        result
+      );
+
       return sendJson(res, 502, {
         error: 'Supabase no ha confirmado el guardado de la ficha.',
       });
@@ -390,10 +302,10 @@ export default async function handler(req, res) {
 
     return sendJson(res, 201, {
       saved: true,
-      status: rows[0].status,
-      id: rows[0].id,
-      startDate: rows[0].start_date,
-      endDate: rows[0].end_date,
+      status: result.status,
+      id: result.id,
+      startDate: result.start_date,
+      endDate: result.end_date,
       message: 'Ficha guardada y pendiente de publicación.',
     });
   } catch (error) {

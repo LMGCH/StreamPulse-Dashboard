@@ -385,6 +385,180 @@ function CommunityPoll() {
   );
 }
 
+
+function CommunityFeedbackSection() {
+  const [senderName, setSenderName] = useState('');
+  const [category, setCategory] = useState('Sugerencia de herramienta');
+  const [message, setMessage] = useState('');
+  const [status, setStatus] = useState('idle');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!message.trim()) return;
+
+    setStatus('sending');
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: 'eecb8c5a-d16e-43d8-aff8-b46924d1beee',
+          subject: `[StreamPulse] ${category} - ${senderName || 'Visitante'}`,
+          from_name: 'Comunidad StreamPulse',
+          canal_o_nombre: senderName || 'Anónimo',
+          categoria: category,
+          mensaje: message,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setStatus('success');
+        setSenderName('');
+        setMessage('');
+      } else {
+        setStatus('error');
+      }
+    } catch {
+      setStatus('error');
+    }
+  };
+
+  return (
+    <section className="rounded-2xl border border-zinc-800 bg-darkCard px-5 py-5 sm:px-6 space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-800 text-xl"
+            aria-hidden="true"
+          >
+            💬
+          </span>
+
+          <div>
+            <h3 className="text-base font-bold text-white">
+              Buzón de la comunidad y sugerencias
+            </h3>
+            <p className="mt-1 text-sm leading-5 text-zinc-400">
+              Comparte recomendaciones, reporta mejoras o pide nuevas herramientas sin necesidad de registrarte.
+            </p>
+          </div>
+        </div>
+
+        <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          Abierto · Sin registro
+        </span>
+      </div>
+
+      {status === 'success' ? (
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm text-emerald-200">
+            ✅ <strong>¡Mensaje enviado!</strong> Gracias por ayudar a mejorar StreamPulse.
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setStatus('idle')}
+            className="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-semibold text-white hover:border-cyan-400 transition self-start"
+          >
+            Enviar otro mensaje
+          </button>
+        </div>
+      ) : (
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-3 pt-2 border-t border-zinc-800/80"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1">
+                Tu @canal o nombre (opcional)
+              </label>
+
+              <input
+                type="text"
+                value={senderName}
+                onChange={(e) => setSenderName(e.target.value)}
+                placeholder="Ej. @TuCanal en Twitch/Kick"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-cyan-400 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1">
+                Tipo de mensaje
+              </label>
+
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+              >
+                <option value="Sugerencia de herramienta">
+                  💡 Sugerir nueva herramienta
+                </option>
+                <option value="Opinión / Mejora">
+                  ⭐ Opinión o mejora visual
+                </option>
+                <option value="Duda técnica OBS / Stream">
+                  🎙️ Duda técnica sobre directos
+                </option>
+                <option value="Reportar un fallo">
+                  🛠️ Reportar un error
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs text-zinc-400 mb-1">
+              Tu comentario o recomendación
+            </label>
+
+            <textarea
+              rows={3}
+              required
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Cuéntanos qué utilidad te gustaría ver en StreamPulse o qué te ha parecido el kit..."
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-cyan-400 focus:outline-none resize-none"
+            />
+          </div>
+
+          {status === 'error' && (
+            <p className="text-xs text-rose-400">
+              No se pudo enviar en este momento. Comprueba tu conexión o inténtalo de nuevo.
+            </p>
+          )}
+
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <span className="text-[11px] text-zinc-500">
+              Sin cookies ni creación de cuenta.
+            </span>
+
+            <button
+              type="submit"
+              disabled={status === 'sending' || !message.trim()}
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#00D4FF] to-[#7B42F6] text-white shadow-lg hover:opacity-95 disabled:opacity-40 transition"
+            >
+              {status === 'sending'
+                ? 'Enviando...'
+                : '✉️ Enviar sugerencia'}
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
+  );
+}
+
+
 export function Community() {
   return (
     <section className="flex-1 space-y-4 sm:space-y-5">
@@ -407,29 +581,57 @@ export function Community() {
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
         <StreamerOfTheWeek />
-        <CommunityPoll />
+        <div className="space-y-4">
+          <CommunityPoll />
+
+          <section className="mt-4 rounded-2xl border border-purple-500/30 bg-darkCard p-5">
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-purple-500/15 px-3 py-1 text-xs font-bold tracking-wide text-purple-300">
+                GRATUITO · 40 PÁGINAS
+              </span>
+            </div>
+
+            <div className="mt-4 flex items-center gap-4">
+              <img
+                src="/miniaturapdf1.webp"
+                alt="Portada del Manual Elemental para emitir sin miedo"
+                className="h-28 w-auto shrink-0 rounded-md object-contain"
+                loading="lazy"
+              />
+
+              <div className="min-w-0">
+                <h3 className="text-base font-bold leading-6 text-white">
+                  ¿Quieres empezar a emitir y no sabes por dónde empezar?
+                </h3>
+                <p className="mt-2 text-sm leading-5 text-zinc-400">
+                  Tenemos algo para ti. Descubre una guía práctica que te ayudará a orientarte en tus primeros pasos como streamer.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5">
+              <h4 className="text-lg font-extrabold text-white">
+                ¡Empieza tu camino con buen pie!
+              </h4>
+              <p className="mt-2 text-sm text-zinc-300">
+                Consigue gratis el Manual Elemental para emitir sin miedo.
+              </p>
+
+              <a
+                href="/Manual_Elemental_para_emitir_sin_miedo.pdf"
+                download
+                className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-purple-600 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 focus:ring-offset-darkCard"
+              >
+                QUIERO MI GUÍA GRATUITA
+                <span className="ml-2" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </section>
+        </div>
       </div>
 
-      <section className="rounded-2xl border border-zinc-800 bg-darkCard px-5 py-4 sm:px-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-800 text-xl" aria-hidden="true">
-              💬
-            </span>
-            <div>
-              <h3 className="text-base font-bold text-white">
-                Foro de la comunidad
-              </h3>
-              <p className="mt-1 text-sm leading-5 text-zinc-400">
-                Comparte recomendaciones y descubrimientos con otros visitantes.
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex w-fit shrink-0 rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-400">
-            Próximamente
-          </span>
-        </div>
-      </section>
+      <CommunityFeedbackSection />
+
       <StreamerRecommendationForm />
     </section>
   );
