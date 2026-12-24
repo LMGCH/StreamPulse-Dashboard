@@ -65,7 +65,27 @@ function GameCover({ game, boxArtUrl }) {
   );
 }
 
+const isChristmasPeriod = () => {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Madrid',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+
+  const dateParts = Object.fromEntries(
+    parts
+      .filter((part) => ['year', 'month', 'day'].includes(part.type))
+      .map((part) => [part.type, part.value]),
+  );
+
+  const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+
+  return today >= '2026-12-24' && today <= '2027-01-06';
+};
+
 function App() {
+  const showChristmasGreeting = isChristmasPeriod();
   const currentPath = window.location.pathname.replace(/\/+$/, '');
   const isAdminRoute = currentPath === '/admin';
   const isAuthorizationRoute = currentPath === '/autorizacion';
@@ -283,6 +303,51 @@ function App() {
       />
 
       <main className="flex min-h-screen min-w-0 flex-1 flex-col p-4 sm:p-6 md:ml-64 md:p-8">
+      {showChristmasGreeting && (
+        <section
+          aria-label="Felicitación navideña de StreamPulse"
+          className="relative isolate mb-8 overflow-hidden rounded-3xl border border-cyan-300/30 bg-gradient-to-r from-slate-900 via-blue-950/90 to-slate-900 px-6 py-7 shadow-lg shadow-cyan-950/30 sm:px-8"
+        >
+          <div
+            aria-hidden="true"
+            className="christmas-glow pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full bg-cyan-300/15 blur-3xl"
+          />
+
+          <div aria-hidden="true" className="christmas-sparkles">
+            <span>✦</span>
+            <span>✧</span>
+            <span>✦</span>
+            <span>✧</span>
+            <span>✦</span>
+          </div>
+
+          <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-2">
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyan-200">
+                StreamPulse · Comunidad
+              </p>
+
+              <h2 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
+                ¡Felices fiestas! <span aria-hidden="true">✨</span>
+              </h2>
+
+              <p className="max-w-3xl text-sm leading-6 text-slate-300">
+                Gracias por acompañarnos, descubrir nuevos directos y compartir
+                nuestra pasión por los videojuegos. Que la magia de estas fiestas
+                os acompañe.
+              </p>
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="christmas-tree shrink-0 text-4xl sm:text-5xl"
+            >
+              🎄
+            </div>
+          </div>
+        </section>
+      )}
+
       {activeSection !== 'Política de privacidad' && activeSection !== 'Comunidad' && activeSection !== 'Herramientas' && activeSection !== 'El tablón de los pioneros' && (
         <header className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
           <div>

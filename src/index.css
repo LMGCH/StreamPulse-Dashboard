@@ -18,3 +18,109 @@ html { min-width: 320px; min-height: 100%; }
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 button, input { font: inherit; }
 button:focus-visible, input:focus-visible { outline: 2px solid #9146ff; outline-offset: 2px; }
+
+/* StreamPulse · Animación navideña */
+
+.christmas-sparkles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: #b9f3ff;
+}
+
+.christmas-sparkles span {
+  position: absolute;
+  opacity: 0;
+  animation: christmas-twinkle 3s ease-in-out infinite;
+  text-shadow: 0 0 8px #8beaff, 0 0 18px #62ddf5;
+}
+
+.christmas-sparkles span:nth-child(1) {
+  top: 20%;
+  left: 42%;
+  font-size: 19px;
+  animation-delay: 0s;
+}
+
+.christmas-sparkles span:nth-child(2) {
+  top: 68%;
+  left: 62%;
+  font-size: 15px;
+  animation-delay: 0.8s;
+}
+
+.christmas-sparkles span:nth-child(3) {
+  top: 25%;
+  right: 24%;
+  font-size: 22px;
+  animation-delay: 1.5s;
+}
+
+.christmas-sparkles span:nth-child(4) {
+  bottom: 18%;
+  right: 12%;
+  font-size: 17px;
+  animation-delay: 0.5s;
+}
+
+.christmas-sparkles span:nth-child(5) {
+  top: 48%;
+  left: 78%;
+  font-size: 13px;
+  animation-delay: 2s;
+}
+
+@keyframes christmas-twinkle {
+  0%, 100% {
+    opacity: 0.12;
+    transform: scale(0.7) rotate(0deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.25) rotate(25deg);
+  }
+}
+
+.christmas-glow {
+  animation: christmas-glow-pulse 4s ease-in-out infinite;
+}
+
+@keyframes christmas-glow-pulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.christmas-tree {
+  animation: christmas-tree-glow 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 5px rgba(98, 221, 245, 0.25));
+}
+
+@keyframes christmas-tree-glow {
+  0%, 100% {
+    filter: drop-shadow(0 0 5px rgba(98, 221, 245, 0.25));
+  }
+
+  50% {
+    filter: drop-shadow(0 0 13px rgba(98, 221, 245, 0.65));
+  }
+}
+
+/* Accesibilidad: respetar la reducción de movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .christmas-sparkles span,
+  .christmas-glow,
+  .christmas-tree {
+    animation: none;
+  }
+
+  .christmas-sparkles span {
+    opacity: 0.65;
+  }
+}
