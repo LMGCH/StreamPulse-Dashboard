@@ -43,19 +43,19 @@
                         },
                         {
                             "source": "/api/pulse-card/oauth/pending",
-                            "destination": "/api/pulse-card-oauth?action=pending"
+                            "destination": "/api/pulse-card?action=oauth-pending"
                         },
                         {
                             "source": "/api/pulse-card/oauth/consent",
-                            "destination": "/api/pulse-card-oauth?action=consent"
+                            "destination": "/api/pulse-card?action=oauth-consent"
                         },
                         {
                             "source": "/api/pulse-card/oauth/start",
-                            "destination": "/api/pulse-card-oauth?action=start"
+                            "destination": "/api/pulse-card?action=oauth-start"
                         },
                         {
                             "source": "/api/pulse-card/oauth/callback",
-                            "destination": "/api/pulse-card-oauth?action=callback"
+                            "destination": "/api/pulse-card?action=oauth-callback"
                         },
                      {
                          "source":  "/api/releases",
@@ -92,6 +92,14 @@
                      {
                          "source":  "/api/streamer-invitation-session",
                          "destination":  "/api/invitations?action=session"
+                     },
+                     {
+                         "source":  "/api/streamer-invitation-status",
+                         "destination":  "/api/invitations?action=status"
+                     },
+                     {
+                         "source": "/api/verify-streamer",
+                         "destination": "/api/twitch?action=verify-streamer"
                      },
                      {
                          "destination":  "/api/admin?action=admin-login",

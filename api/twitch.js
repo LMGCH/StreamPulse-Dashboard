@@ -1,5 +1,5 @@
 import pulseCardHandler from './_lib/twitch-pulse-card.js';
-import verifyStreamerHandler from './verify-streamer.js';
+import verifyStreamerHandler from './_lib/verify-streamer.js';
 
 const ACTIONS = {
   'pulse-card': pulseCardHandler,
