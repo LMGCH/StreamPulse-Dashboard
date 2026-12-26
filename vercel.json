@@ -2,7 +2,61 @@
     "installCommand":  "npm install",
     "buildCommand":  "npm run build",
     "outputDirectory":  "dist",
+    "functions": {
+    "api/pulse-card-cleanup-schedule.js": {
+        "experimentalTriggers": [
+        { "type": "schedule/v1beta" }
+        ]
+    }
+    },
+    "schedules": {
+    "pulse-card-cleanup": {
+        "schedule": "0 * * * *",
+        "function": "api/pulse-card-cleanup-schedule",
+        "timezone": "Europe/Madrid"
+    }
+    },
     "rewrites":  [
+                        {
+                            "source": "/api/pulse-card/session",
+                            "destination": "/api/pulse-card?action=session"
+                        },
+                        {
+                            "source": "/api/pulse-card/showcase",
+                            "destination": "/api/pulse-card?action=showcase"
+                        },
+                        {
+                            "source": "/api/pulse-card/consent-info",
+                            "destination": "/api/pulse-card?action=consent-info"
+                        },
+                        {
+                            "source": "/api/pulse-card/consent-revoke",
+                            "destination": "/api/pulse-card?action=consent-revoke"
+                        },
+                        {
+                            "source": "/api/pulse-card/promo-consent",
+                            "destination": "/api/pulse-card?action=promo-consent"
+                        },
+                        {
+                            "source": "/api/pulse-card/promotion-submit",
+                            "destination": "/api/pulse-card?action=promotion-submit"
+                        },
+                        {
+                            "source": "/api/pulse-card/oauth/pending",
+                            "destination": "/api/pulse-card-oauth?action=pending"
+                        },
+                        {
+                            "source": "/api/pulse-card/oauth/consent",
+                            "destination": "/api/pulse-card-oauth?action=consent"
+                        },
+                        {
+                            "source": "/api/pulse-card/oauth/start",
+                            "destination": "/api/pulse-card-oauth?action=start"
+                        },
+                        {
+                            "source": "/api/pulse-card/oauth/callback",
+                            "destination": "/api/pulse-card-oauth?action=callback"
+                        },
                      {
                          "source":  "/api/releases",
                          "destination":  "/api/content?action=releases"

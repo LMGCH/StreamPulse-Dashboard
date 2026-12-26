@@ -1,3 +1,8 @@
+supabase/.temp/
+*.backup*
+*.bak*
+backup-*/
+backup*/
 node_modules/
 dist/
 .env

@@ -7,6 +7,7 @@ const menuItems = [
   { name: 'Streamers con más éxito', icon: '🎥' },
   { name: 'Próximos lanzamientos', icon: '🗓️' },
   { name: 'Comunidad', icon: '👥' },
+  { name: 'Tus estadísticas', icon: '\uD83D\uDCCA' },
   { name: 'El tablón de los pioneros', icon: '🏆' },
   { name: 'Herramientas', icon: '🛠️', badge: 'GRATIS' },
   { name: 'Política de privacidad', icon: '🔒' },

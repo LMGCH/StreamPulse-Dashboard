@@ -15,6 +15,7 @@ import PrivacyPolicy from './components/PrivacyPolicy';
 import PrivateStreamerPanel from './components/PrivateStreamerPanel';
 import AuthorizationPage from './components/AuthorizationPage';
 import StreamKitTool from './components/StreamKitTool';
+import PulseCardFlow from './components/pulse-card/PulseCardFlow';
 
 const normalizeGameName = (name = '') => name
   .normalize('NFD')
@@ -90,11 +91,29 @@ function App() {
   const isAdminRoute = currentPath === '/admin';
   const isAuthorizationRoute = currentPath === '/autorizacion';
   const isPrivacyRoute = currentPath === '/privacidad';
+  const isPulseCardRoute = currentPath === '/pulse-card';
 
   const [selectedLanguage, setSelectedLanguage] = useState('global');
-  const { topGames, liveStreams, loading, error, authRequired, connect, refetch } = useTwitch(selectedLanguage);
+  const { topGames, liveStreams, loading, error, authRequired, connect, refetch } =
+  useTwitch(selectedLanguage, !isPulseCardRoute);
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeSection, setActiveSection] = useState('Comunidad');
+  const [activeSection, setActiveSection] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('pulse-card') === 'continue'
+      ? 'Tus estadísticas'
+      : 'Comunidad';
+  });
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('pulse-card') !== 'continue') return;
+    url.searchParams.delete('pulse-card');
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${url.pathname}${url.search}${url.hash}`
+    );
+  }, []);
   const [selectedRumorId, setSelectedRumorId] = useState('');
   const [gameArtByName, setGameArtByName] = useState({});
 
@@ -274,7 +293,11 @@ function App() {
   ? `https://www.twitch.tv/search?term=${encodeURIComponent(gameRanking[0].name)}`
   : null;
 
-  return isAuthorizationRoute ? (
+  return isPulseCardRoute ? (
+    <div className="min-h-screen bg-darkBg text-zinc-100">
+      <PulseCardFlow />
+    </div>
+  ) : isAuthorizationRoute ? (
     <div className="min-h-screen bg-darkBg px-4 py-8 text-zinc-100">
       <AuthorizationPage />
     </div>
@@ -348,7 +371,7 @@ function App() {
         </section>
       )}
 
-      {activeSection !== 'Política de privacidad' && activeSection !== 'Comunidad' && activeSection !== 'Herramientas' && activeSection !== 'El tablón de los pioneros' && (
+      {activeSection !== 'Política de privacidad' && activeSection !== 'Comunidad' && activeSection !== 'Herramientas' && activeSection !== 'El tablón de los pioneros' && activeSection !== 'Tus estadísticas' && (
         <header className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
           <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
@@ -412,7 +435,7 @@ function App() {
         </header>
         )}
 
-        {error && activeSection !== 'Política de privacidad' && activeSection !== 'Comunidad' && activeSection !== 'Herramientas' && activeSection !== 'El tablón de los pioneros' && (
+        {error && activeSection !== 'Política de privacidad' && activeSection !== 'Comunidad' && activeSection !== 'Herramientas' && activeSection !== 'El tablón de los pioneros' && activeSection !== 'Tus estadísticas' && (
           <div role="alert" className="mb-6 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
             ⚠️ {error}
           </div>
@@ -428,6 +451,8 @@ function App() {
 
         ) : activeSection === 'Comunidad' ? (
           <Community />
+        ) : activeSection === 'Tus estadísticas' ? (
+          <PulseCardFlow />
         ) : activeSection === 'El tablón de los pioneros' ? (
           <PioneersBoard />
         ) : activeSection === 'Próximos lanzamientos' ? (

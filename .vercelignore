@@ -1,0 +1,9 @@
+dist/
+.env
+.env.*
+!.env.example
+*.backup*
+*.bak*
+*.bak
+backup-*/
+backup*/

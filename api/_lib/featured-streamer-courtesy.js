@@ -5,7 +5,6 @@ import {
 } from './admin-auth.js';
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_CARD_IMAGE_BYTES = 2.5 * 1024 * 1024;
-const IMAGE_URL_DURATION_SECONDS = 600;
 const ALLOWED_IMAGE_PATH =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(jpg|png|webp)$/i;
 
@@ -201,47 +200,6 @@ export default async function handler(req, res) {
         error: 'La ficha no contiene una imagen válida.',
       });
     }
-    // Crear una URL temporal para recuperar la imagen privada.
-    const imagePath = record.main_image_url
-      .split('/')
-      .map(encodeURIComponent)
-      .join('/');
-    const signResponse = await fetch(
-      `${config.url}/storage/v1/object/sign/streamer-images/${imagePath}`,
-      {
-        method: 'POST',
-        headers: {
-          apikey: config.key,
-          Authorization: `Bearer ${config.key}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          expiresIn: IMAGE_URL_DURATION_SECONDS,
-        }),
-        signal: AbortSignal.timeout(10000),
-      }
-    );
-    if (!signResponse.ok) {
-      console.error(
-        'No se pudo generar la URL temporal para cortesía:',
-        signResponse.status
-      );
-      return sendJson(res, 502, {
-        error: 'No se ha podido recuperar la imagen de la ficha.',
-      });
-    }
-    const signedData = await signResponse.json();
-    if (
-      typeof signedData.signedURL !== 'string' ||
-      !signedData.signedURL.startsWith('/')
-    ) {
-      return sendJson(res, 502, {
-        error: 'Supabase no ha devuelto una URL de imagen válida.',
-      });
-    }
-    const imageUrl =
-      `${config.url}/storage/v1${signedData.signedURL}`;
-
     const scriptUrl = process.env.STREAMPULSE_SCRIPT_URL;
     const secret = process.env.STREAMPULSE_SECRET;
     if (!scriptUrl || !secret) {
@@ -261,7 +219,6 @@ export default async function handler(req, res) {
         body: JSON.stringify({
         secret,
         type: 'streamer_courtesy_pdf',
-        imageUrl,
         cardImageBase64,
         cardImageMimeType,
         streamer: {

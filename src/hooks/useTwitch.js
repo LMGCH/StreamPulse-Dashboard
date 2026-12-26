@@ -7,7 +7,7 @@ import {
   twitchService,
 } from '../services/twitchApi';
 
-export const useTwitch = (language = 'global') => {
+export const useTwitch = (language = 'global', enabled = true) => {
   const [topGames, setTopGames] = useState([]);
   const [liveStreams, setLiveStreams] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -48,6 +48,10 @@ export const useTwitch = (language = 'global') => {
   }, [accessToken, language]);
 
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false);
+      return undefined;
+    }
     let token = null;
     try {
       token = getAccessTokenFromUrl() || getStoredAccessToken();
@@ -68,13 +72,13 @@ export const useTwitch = (language = 'global') => {
   }, []);
 
   useEffect(() => {
-    if (!accessToken || authRequired) return undefined;
+    if (!enabled || !accessToken || authRequired) return undefined;
     void fetchDashboardData(accessToken, language);
     const intervalId = window.setInterval(() => {
       void fetchDashboardData(accessToken, language);
     }, 60_000);
     return () => window.clearInterval(intervalId);
-  }, [accessToken, authRequired, language, fetchDashboardData]);
+  }, [enabled, accessToken, authRequired, language, fetchDashboardData]);
 
   const connect = useCallback(() => {
     try {
