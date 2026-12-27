@@ -2,7 +2,7 @@
 import {
   getAdminSessionToken,
   isValidAdminSession,
-} from './_lib/admin-auth.js';
+} from './admin-auth.js';
 
 function sendJson(res, status, data) {
   return res.status(status).json(data);
