@@ -154,6 +154,11 @@ async function completeStreamerInvitation(requestId) {
   return result;
 }
 
+function isUuidV4(value) {
+  return typeof value === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -235,9 +240,7 @@ export default async function handler(req, res) {
   const requestId = cleanText(body.requestId, 36);
   const uploadId = cleanText(body.uploadId, 36);
 
-  if (
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)
-  ) {
+  if (!isUuidV4(requestId)) {
     return respond(res, 400, {
       ok: false,
       code: 'INVALID_REQUEST_ID',
@@ -272,7 +275,6 @@ export default async function handler(req, res) {
 
   const enlaceImagen = validOptionalUrl(body.enlaceImagen);
   const imagenOriginalId = cleanText(body.imagenOriginalId, 100);
-
   if (enlaceImagen === null) {
     return respond(res, 400, {
       ok: false,
@@ -280,12 +282,17 @@ export default async function handler(req, res) {
       message: 'La URL de la imagen no es válida.',
     });
   }
-
-  if (!enlaceImagen && !imagenOriginalId) {
+  if (!imagenOriginalId) {
     return respond(res, 400, {
       ok: false,
       code: 'MISSING_IMAGE',
-      message: 'Debes aportar una URL o subir una imagen.',
+      message: 'No se ha podido confirmar el almacenamiento de la imagen original.',
+    });
+  }
+  if (!isUuidV4(uploadId)) {
+    return respond(res, 400, {
+      ok: false,
+      code: 'INVALID_UPLOAD_ID',
     });
   }
 
