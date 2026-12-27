@@ -2,7 +2,7 @@ import {
   getTwitchConfig,
   extractChannelLogin,
   verifyChannel,
-} from './_lib/twitch.js';
+} from './twitch.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
