@@ -501,12 +501,14 @@
           setContrasenaInvitacion('');
           setErrorInvitacion('');
         } catch {
-          setErrorInvitacion('No se ha podido conectar para validar la invitación.');
+          setErrorTemporalSesion(true);
+          setErrorInvitacion(
+            'No se ha podido conectar para validar la invitación. Inténtalo más tarde.'
+          );
         } finally {
           setVerificandoInvitacion(false);
         }
       };
-
       const enviarFormulario = async (event) => {
         event.preventDefault();
 

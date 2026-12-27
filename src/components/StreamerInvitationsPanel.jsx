@@ -580,6 +580,10 @@ export default function StreamerInvitationsPanel() {
       }
 
       setRegistrationData(data);
+      await loadInvitationStatus(
+        verifiedChannel.login,
+        currentVerificationId
+      );
     } catch (error) {
       if (currentVerificationId !== verificationId.current) {
         return;
